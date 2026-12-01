@@ -1,21 +1,8 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef} from "react";
 import {ArrowDown,ArrowUpRight} from "../components/icons";
 import {Button} from "../components/ui/Button";
+import {useClock} from "../components/useClock";
 import {useSiteContent} from "../content/ContentProvider";
-
-function useClock(){
-  const [time,setTime]=useState("--:--:--");
-  useEffect(()=>{
-    const tick=()=>{
-      const now=new Date();
-      setTime([now.getHours(),now.getMinutes(),now.getSeconds()].map(value=>String(value).padStart(2,"0")).join(":"));
-    };
-    tick();
-    const id=window.setInterval(tick,1000);
-    return()=>window.clearInterval(id);
-  },[]);
-  return time;
-}
 
 export function Hero(){
   const {hero}=useSiteContent();

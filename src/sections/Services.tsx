@@ -1,4 +1,5 @@
 import {ArrowUpRight} from "../components/icons";
+import {ServiceSchematic} from "../components/ServiceSchematic";
 import {Reveal} from "../components/ui/Reveal";
 import {SectionHeader} from "../components/ui/SectionHeader";
 import {useSiteContent} from "../content/ContentProvider";
@@ -20,6 +21,7 @@ export function Services(){
                   <p>{item.description}</p>
                   <ul className="service-row__features" aria-label={`Incluye ${item.title}`}>{item.features.map(feature=><li key={feature}>{feature}</li>)}</ul>
                 </div>
+                <ServiceSchematic index={i} number={item.number}/>
                 <a className="service-row__link" href={cta.href} aria-label={`${cta.label}: ${item.title}`}>{cta.label}<ArrowUpRight/></a>
               </div>
             </Reveal>

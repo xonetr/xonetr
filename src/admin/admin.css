@@ -218,3 +218,15 @@
 
 /* Controles primarios con el acento frío del sistema. */
 .admin-button--primary:hover:not(:disabled) { background: var(--accent-soft); }
+
+/* ============================================================
+   Cohesión técnica — login y métricas
+   ============================================================ */
+
+.admin-login__card{position:relative;border-top:2px solid var(--accent);box-shadow:0 24px 70px #00000070}
+.admin-login__card::before,.admin-login__card::after{position:absolute;width:14px;height:14px;border-color:var(--accent);content:"";opacity:.5;pointer-events:none}
+.admin-login__card::before{top:8px;left:8px;border-top:1px solid var(--accent);border-left:1px solid var(--accent)}.admin-login__card::after{right:8px;bottom:8px;border-right:1px solid var(--accent);border-bottom:1px solid var(--accent)}
+.admin-login__meta{display:flex;margin:-4px 0 22px;padding-bottom:12px;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--border);color:#75808b;font:500 .54rem/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.admin-login__meta span:last-child{color:var(--accent)}
+.project-metrics article{position:relative}
+.project-metrics article::before{position:absolute;z-index:1;inset:0 0 auto;height:1px;background:linear-gradient(90deg,var(--accent),transparent 68%);content:"";opacity:.45;pointer-events:none}

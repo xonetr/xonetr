@@ -1,3 +1,4 @@
+import {SpecimenCode} from "../components/SpecimenCode";
 import {Reveal} from "../components/ui/Reveal";
 import {SectionHeader} from "../components/ui/SectionHeader";
 import {useSiteContent} from "../content/ContentProvider";
@@ -16,7 +17,7 @@ export function WhatWeDo(){
               <span className="specimen__lang">{sample.language}</span>
               <span className="specimen__status">{sample.status}</span>
             </figcaption>
-            <pre className="specimen__code" aria-label={`Ejemplo de código ${sample.language}`}><code>{sample.code}</code></pre>
+            <SpecimenCode code={sample.code} filename={sample.filename} language={sample.language}/>
             <div className="specimen__note"><strong>{sample.support.label}</strong><span>{sample.support.description}</span></div>
           </figure>
         </Reveal>)}
