@@ -868,7 +868,7 @@ export function SectionEditorPage() {
       <div className={`admin-editor-shell mobile-pane-${mobilePane}`}>
         <section className="admin-editor-panel">
           <header>
-            <p className="admin-kicker">// EDITOR</p>
+            <p className="admin-kicker">EDITOR</p>
             <p>Los cambios se muestran al instante. Guarda el borrador cuando quieras conservarlos.</p>
           </header>
           <nav className="admin-editor-index scrollbar-custom" aria-label="Índice del editor">

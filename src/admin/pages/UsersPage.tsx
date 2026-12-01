@@ -67,7 +67,7 @@ export function UsersPage(){
   return <div className="admin-tool-page">
     <header className="admin-tool-heading">
       <div>
-        <p className="admin-kicker">// ACCESO</p>
+        <p className="admin-kicker">ACCESO</p>
         <h2>Usuarios del panel</h2>
         <p>El administrador raíz permanece protegido y puede crear cuentas para administrar licencias, operaciones y equipo.</p>
       </div>
@@ -76,7 +76,7 @@ export function UsersPage(){
     <section className="admin-panel-card">
       <div className="admin-panel-card__heading">
         <div>
-          <p className="admin-kicker">// CREAR</p>
+          <p className="admin-kicker">CREAR</p>
           <h2>Registrar nueva cuenta</h2>
         </div>
       </div>
@@ -115,7 +115,7 @@ export function UsersPage(){
     <section className="admin-panel-card">
       <div className="admin-panel-card__heading">
         <div>
-          <p className="admin-kicker">// LISTA</p>
+          <p className="admin-kicker">LISTA</p>
           <h2>Usuarios activos</h2>
         </div>
       </div>

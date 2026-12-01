@@ -1,2 +1,26 @@
-import {CodeWindow} from "../components/CodeWindow";import {Reveal} from "../components/ui/Reveal";import {SectionHeader} from "../components/ui/SectionHeader";import {useSiteContent} from "../content/ContentProvider";
-export function WhatWeDo(){const {whatWeDo}=useSiteContent();return <section id="nosotros" className="content-section what" aria-labelledby="what-title"><div className="site-container"><Reveal><SectionHeader id="what-title" eyebrow={whatWeDo.eyebrow} title={whatWeDo.title} description={whatWeDo.description}/></Reveal><div className="code-grid">{whatWeDo.codeSamples.map((sample,i)=><Reveal key={sample.filename} delay={i*100}><CodeWindow {...sample} delay={i*260}/><div className="code-support"><p>// {sample.support.label}</p><span>{sample.support.description}</span></div></Reveal>)}</div></div></section>}
+import {Reveal} from "../components/ui/Reveal";
+import {SectionHeader} from "../components/ui/SectionHeader";
+import {useSiteContent} from "../content/ContentProvider";
+
+export function WhatWeDo(){
+  const {whatWeDo}=useSiteContent();
+  return <section id="nosotros" className="section what" aria-labelledby="what-title">
+    <div className="site-container">
+      <Reveal><SectionHeader id="what-title" eyebrow={whatWeDo.eyebrow} title={whatWeDo.title} description={whatWeDo.description}/></Reveal>
+      <div className="specimen-grid">
+        {whatWeDo.codeSamples.map((sample,i)=><Reveal key={sample.filename} delay={i*90}>
+          <figure className="specimen">
+            <figcaption className="specimen__caption">
+              <span className="specimen__index">0{i+1}</span>
+              <span className="specimen__file">{sample.filename}</span>
+              <span className="specimen__lang">{sample.language}</span>
+              <span className="specimen__status">{sample.status}</span>
+            </figcaption>
+            <pre className="specimen__code" aria-label={`Ejemplo de código ${sample.language}`}><code>{sample.code}</code></pre>
+            <div className="specimen__note"><strong>{sample.support.label}</strong><span>{sample.support.description}</span></div>
+          </figure>
+        </Reveal>)}
+      </div>
+    </div>
+  </section>;
+}

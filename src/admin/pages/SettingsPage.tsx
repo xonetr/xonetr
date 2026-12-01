@@ -71,7 +71,7 @@ export function SettingsPage() {
     <div className="admin-settings-layout">
       <section className="admin-settings-form">
         <header>
-          <p className="admin-kicker">// EDITOR</p>
+          <p className="admin-kicker">EDITOR</p>
           <p>Identidad, metadatos y navegación general. Los cambios se publican junto con el contenido.</p>
         </header>
         <div className="admin-settings-form__body">
@@ -201,7 +201,7 @@ export function SettingsPage() {
       </section>
       <aside className="admin-settings-preview">
         <div className="admin-panel-card">
-          <p className="admin-kicker">// GOOGLE</p>
+          <p className="admin-kicker">GOOGLE</p>
           <div className="admin-google-preview">
             <span>xonetr.com</span>
             <strong>{settings.siteTitle || "Título del sitio"}</strong>
@@ -209,7 +209,7 @@ export function SettingsPage() {
           </div>
         </div>
         <div className="admin-panel-card">
-          <p className="admin-kicker">// COMPARTIR</p>
+          <p className="admin-kicker">COMPARTIR</p>
           <div className="admin-share-preview">
             {settings.ogImage ? <img src={settings.ogImage} alt={settings.ogImageAlt ?? "Imagen para compartir"} /> : <div aria-hidden="true">X</div>}
             <div>

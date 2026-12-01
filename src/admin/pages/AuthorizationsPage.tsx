@@ -62,7 +62,7 @@ function ExpiryDialog({group,busy,onClose,onSave}:{group:Group;busy:boolean;onCl
   const submit=(event:FormEvent)=>{event.preventDefault();if(next&&!invalid)onSave(next)};
   return <div className="admin-dialog-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}>
     <form className="admin-dialog expiry-dialog" role="dialog" aria-modal="true" aria-labelledby="expiry-dialog-title" onSubmit={submit}>
-      <p className="admin-kicker">// VENCIMIENTO</p>
+      <p className="admin-kicker">VENCIMIENTO</p>
       <h2 id="expiry-dialog-title">Cambiar vencimiento</h2>
       <p>{group.name||group.subject} · vence {group.current.status==="expired"?"(vencida) ":""}el <strong>{formatDate(group.current.expiresAt)}</strong>.</p>
       <div className="expiry-presets" role="group" aria-label="Extender desde el vencimiento actual">{PRESETS.map(preset=><button key={preset.months} type="button" className={value===toLocalInput(addMonths(base,preset.months))?"is-selected":""} onClick={()=>setValue(toLocalInput(addMonths(base,preset.months)))}>{preset.label}</button>)}</div>
@@ -137,7 +137,7 @@ export function AuthorizationsPage(){
 
   return <div className="admin-page authorizations-page">
     <header className="authorizations-header">
-      <div><p className="admin-kicker">// FIRMAS DIGITALES</p><h2>Autorizaciones</h2><p>Licencias firmadas por cliente. El cliente las valida sin conexión y consulta XONETR para recibir renovaciones y revocaciones; al vencer, su app queda en solo lectura.</p></div>
+      <div><p className="admin-kicker">FIRMAS DIGITALES</p><h2>Autorizaciones</h2><p>Licencias firmadas por cliente. El cliente las valida sin conexión y consulta XONETR para recibir renovaciones y revocaciones; al vencer, su app queda en solo lectura.</p></div>
       <div className="authorizations-header__metrics">
         <div className="authorizations-header__metric"><strong>{counts.active}</strong><span>activas</span></div>
         <div className={`authorizations-header__metric${counts.expiring?" is-warn":""}`}><strong>{counts.expiring}</strong><span>por vencer</span></div>
@@ -148,7 +148,7 @@ export function AuthorizationsPage(){
     {secret&&<div ref={secretRef} className="authorization-token authorization-token--standalone"><div><div><strong>{secret.title}</strong><span>{secret.note}</span></div><div className="authorization-token__actions"><button className="admin-button admin-button--secondary" type="button" onClick={()=>void copy()}>Copiar</button><button className="admin-button admin-button--ghost" type="button" onClick={()=>setSecret(null)}>Ya lo guardé</button></div></div><textarea readOnly value={secret.env} rows={Math.min(6,secret.env.split("\n").length+1)}/></div>}
 
     <section ref={formRef} className="admin-panel-card authorization-issue-card">
-      <div className="admin-panel-card__heading"><div><span className="authorization-card-icon" aria-hidden="true">+</span><div><p className="admin-kicker">// NUEVA AUTORIZACIÓN</p><h2>Emitir firma</h2></div></div></div>
+      <div className="admin-panel-card__heading"><div><span className="authorization-card-icon" aria-hidden="true">+</span><div><p className="admin-kicker">NUEVA AUTORIZACIÓN</p><h2>Emitir firma</h2></div></div></div>
       <form className="authorization-form" onSubmit={issue}>
         <div className="admin-field authorization-field authorization-field--project"><div className="admin-field__heading"><label htmlFor="authorization-project">Proyecto</label></div><input id="authorization-project" value={form.project} onChange={set("project")} placeholder="escfutboll" required/></div>
         <div className="admin-field authorization-field authorization-field--subject"><div className="admin-field__heading"><label htmlFor="authorization-subject">ID del cliente</label></div><input id="authorization-subject" value={form.subject} onChange={set("subject")} pattern="[a-z0-9][a-z0-9-]*" title="Minúsculas, números y guiones" placeholder="club-ejemplo" required/><p className="admin-field__help">Es el CLIENT_ID de su despliegue.</p></div>
@@ -161,7 +161,7 @@ export function AuthorizationsPage(){
     </section>
 
     <section className="admin-panel-card authorization-register">
-      <div className="admin-panel-card__heading"><div><p className="admin-kicker">// REGISTRO</p><h2>Clientes con licencia</h2></div><span className="authorization-total">{groups.length} {groups.length===1?"cliente":"clientes"}</span></div>
+      <div className="admin-panel-card__heading"><div><p className="admin-kicker">REGISTRO</p><h2>Clientes con licencia</h2></div><span className="authorization-total">{groups.length} {groups.length===1?"cliente":"clientes"}</span></div>
       {groups.length>0&&<div className="authorization-toolbar">
         <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Buscar cliente, ID o proyecto…" aria-label="Buscar"/>
         <div className="authorization-filters" role="group" aria-label="Filtrar por estado">{FILTERS.map(item=><button key={item.id} type="button" aria-pressed={filter===item.id} onClick={()=>setFilter(item.id)}>{item.label}<span>{counts[item.id]}</span></button>)}</div>
@@ -181,13 +181,13 @@ export function AuthorizationsPage(){
         </tr>,
         open&&<tr key={`${group.key}-detail`} className="authorization-detail-row"><td colSpan={5}><div className="authorization-detail">
           <div className="authorization-detail__block">
-            <p className="admin-kicker">// CREDENCIAL</p>
+            <p className="admin-kicker">CREDENCIAL</p>
             {group.credential?<><p>Activa desde {formatDate(group.credential.createdAt)} · última consulta {formatDate(group.credential.lastSeenAt)}</p><div className="authorization-detail__actions"><button type="button" className="authorization-action" disabled={busy} onClick={()=>setPending({kind:"rotate",group})}>Regenerar clave</button><button type="button" className="authorization-action authorization-action--danger" disabled={busy} onClick={()=>setPending({kind:"revoke-credential",group})}>Revocar credencial</button></div></>
               :<><p>Sin credencial activa: el cliente no puede consultar XONETR, así que no recibe renovaciones.</p><div className="authorization-detail__actions"><button type="button" className="authorization-action authorization-action--primary" disabled={busy} onClick={()=>createCredential(group)}>Crear credencial</button></div></>}
-            {(current.status==="revoked"||current.status==="invalid")&&<><p className="admin-kicker authorization-detail__gap">// LICENCIA</p><p>Una licencia revocada no se puede renovar.</p><div className="authorization-detail__actions"><button type="button" className="authorization-action authorization-action--primary" onClick={()=>reissue(group)}>Emitir nueva para este cliente</button></div></>}
+            {(current.status==="revoked"||current.status==="invalid")&&<><p className="admin-kicker authorization-detail__gap">LICENCIA</p><p>Una licencia revocada no se puede renovar.</p><div className="authorization-detail__actions"><button type="button" className="authorization-action authorization-action--primary" onClick={()=>reissue(group)}>Emitir nueva para este cliente</button></div></>}
           </div>
           <div className="authorization-detail__block">
-            <p className="admin-kicker">// HISTORIAL</p>
+            <p className="admin-kicker">HISTORIAL</p>
             <ol className="authorization-history">
               <li><strong>{formatDay(current.issuedAt)}</strong> Emitida · vence {formatDay(current.expiresAt)}<em>{current.status==="active"?"vigente":STATUS[current.status].toLowerCase()}</em></li>
               {group.history.map(item=><li key={item.id}><strong>{formatDay(item.issuedAt)}</strong> Emitida · vence {formatDay(item.expiresAt)}<em>{isRenewal(item)?"reemplazada":STATUS[item.status].toLowerCase()}</em></li>)}
