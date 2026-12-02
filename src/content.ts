@@ -1,11 +1,12 @@
 import type {SiteContent} from "./content/schema";
+import {defaultLandings} from "./content/landingsDefaults";
 
 export const siteContent:SiteContent = {
   brand:{name:"XONETR",legalName:"XONETR INC"},
   // TODO: Revisar metadatos, recursos de marca y llamada a la acción antes del lanzamiento.
   settings:{siteTitle:"XONETR INC — Soluciones de software",metaDescription:"XONETR INC desarrolla páginas web, aplicaciones y sistemas a medida.",ogImage:"/assets/xonetr-logo.png",logo:"/assets/xonetr-logo.png",favicon:"/assets/favicon-x.svg",menuAction:{label:"Hablemos",href:"#contacto"}},
   // TODO: Revisar los nombres finales de navegación antes de publicar.
-  navigation:[{label:"Sobre nosotros",href:"#nosotros"},{label:"Servicios",href:"#servicios"},{label:"Proyectos",href:"#proyectos"},{label:"Equipo",href:"#equipo"},{label:"FAQ",href:"#faq"}],
+  navigation:[{label:"Sobre nosotros",href:"#nosotros"},{label:"Servicios",href:"#servicios"},{label:"Landings",href:"#landings"},{label:"Equipo",href:"#equipo"},{label:"FAQ",href:"#faq"}],
   hero:{eyebrow:"XONETR INC",title:{lead:"Soluciones modernas,",emphasis:"confiables,",tail:"tecnológicas, cercanas"},description:"Desarrollamos páginas web, apps y sistemas a medida para tu negocio.",primaryCta:{label:"Cotiza tu proyecto",href:"#contacto"},secondaryCta:{label:"Ver servicios",href:"#servicios"}},
   // TODO: Validar estos textos, snippets y mensajes de apoyo con el equipo antes de publicar.
   whatWeDo:{eyebrow:"SERVICIO",title:"Cómo pensamos",description:"Convertimos ideas y procesos en productos digitales claros, sólidos y fáciles de usar. Código cuidado, decisiones honestas y trabajo en equipo.",codeSamples:[
@@ -21,14 +22,8 @@ export const siteContent:SiteContent = {
   // TODO: Confirmar el proceso y el vocabulario con todo el equipo.
   // TODO: Confirmar las duraciones estimadas cuando se defina el proceso comercial definitivo.
   process:{eyebrow:"PROCESO",title:"¿Cómo trabajamos?",description:"Un proceso simple, visible y colaborativo de principio a fin.",steps:[{number:"01",title:"Reunión inicial",duration:"~1 SEMANA",description:"Entendemos tu contexto, objetivos y prioridades antes de proponer una solución."},{number:"02",title:"Propuesta",duration:"2-3 DÍAS",description:"Definimos alcance, etapas y entregables para avanzar con expectativas claras."},{number:"03",title:"Desarrollo",duration:"SEGÚN EL PROYECTO",description:"Diseñamos, construimos y compartimos avances frecuentes para validar decisiones."},{number:"04",title:"Entrega y soporte",duration:"CONTINUO",description:"Publicamos, documentamos y acompañamos la evolución del producto."}]},
-  // TODO: Reemplazar títulos, descripciones e imágenes por los proyectos autorizados para publicación.
-  projects:{eyebrow:"TRABAJOS",title:"Últimos proyectos",filters:["Todos","Web","Apps","Sistemas"],items:[
-    // TODO: Agregar la ruta de la imagen real en `image` cuando esté disponible.
-    {title:"Plataforma escolar",category:"Sistemas",description:"Un entorno centralizado para organizar información y simplificar tareas de una comunidad educativa.",accent:"violet",image:undefined as string|undefined},
-    {title:"Sitio institucional",category:"Web",description:"Una presencia digital clara y adaptable, pensada para presentar servicios sin fricción.",accent:"indigo",image:undefined as string|undefined},
-    {title:"Panel operativo",category:"Sistemas",description:"Una interfaz enfocada en visualizar procesos y tomar decisiones con información ordenada.",accent:"blue",image:undefined as string|undefined},
-    {title:"Aplicación de gestión",category:"Apps",description:"Una experiencia compacta para consultar, registrar y acompañar tareas desde cualquier dispositivo.",accent:"lavender",image:undefined as string|undefined}
-  ]},
+  // TODO: Reemplazar títulos, descripciones e imágenes por las landings autorizadas para publicación.
+  landings:defaultLandings,
   // TODO: Confirmar roles, biografías y fotografías con cada integrante.
   team:{eyebrow:"PERSONAL",title:"Conoce al equipo",members:[
     {name:"Joshua Mongelos",initials:"JM",role:"Desarrollo de software",bio:"Construye productos digitales con atención al detalle y foco en las personas.",photo:undefined as string|undefined,links:[{label:"LinkedIn",href:""},{label:"GitHub",href:""}]},
@@ -54,7 +49,7 @@ export const siteContent:SiteContent = {
   contact:{eyebrow:"CONTACTO",title:"Hagamos algo que funcione.",description:"Cuéntanos sobre tu idea, proceso o desafío. Te responderemos con claridad y sin vueltas.",email:"contacto@xonetr.example",whatsappLabel:"+595 000 000 000",whatsappHref:"https://wa.me/595000000000"},
   // TODO: Confirmar enlaces sociales y páginas legales antes del lanzamiento.
   footer:{description:"Software bien pensado para negocios que quieren avanzar con claridad.",columns:[
-    {title:"Navegación",links:[{label:"Sobre nosotros",href:"#nosotros"},{label:"Servicios",href:"#servicios"},{label:"Proyectos",href:"#proyectos"},{label:"Equipo",href:"#equipo"},{label:"FAQ",href:"#faq"}]},
+    {title:"Navegación",links:[{label:"Sobre nosotros",href:"#nosotros"},{label:"Servicios",href:"#servicios"},{label:"Landings",href:"#landings"},{label:"Equipo",href:"#equipo"},{label:"FAQ",href:"#faq"}]},
     {title:"Contacto",links:[{label:"contacto@xonetr.example",href:"mailto:contacto@xonetr.example"},{label:"+595 000 000 000",href:"https://wa.me/595000000000"}]}
   ],socials:[
     {label:"LinkedIn",href:""},

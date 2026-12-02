@@ -13,7 +13,7 @@ export const adminNavigationGroups:AdminNavGroup[]=[
   {label:"¿Cómo trabajamos?",to:"/admin/editar/proceso",icon:"git-branch",section:"process"},
   ]},
   {id:"trust",label:"Confianza",items:[
-  {label:"Proyectos",to:"/admin/editar/proyectos",icon:"folder-kanban",section:"projects"},
+  {label:"Landings de ejemplo",to:"/admin/editar/landings",icon:"layout-template",section:"landings"},
   {label:"Equipo",to:"/admin/editar/equipo",icon:"users",section:"team"},
   {label:"¿Qué queremos?",to:"/admin/editar/proposito",icon:"target",section:"purpose"},
   {label:"FAQ",to:"/admin/editar/faq",icon:"circle-help",section:"faq"},

@@ -1,0 +1,21 @@
+import {useState} from "react";
+import {ArrowUpRight} from "../components/icons";
+import {Reveal} from "../components/ui/Reveal";
+import {SectionHeader} from "../components/ui/SectionHeader";
+import {useSiteContent} from "../content/ContentProvider";
+
+function LandingWireframe({index}:{index:number}){
+  const drawings=[
+    <g key="restaurant"><rect x="8" y="8" width="184" height="104" rx="7"/><path d="M8 27h184M18 18h34M146 18h12m8 0h14"/><rect x="20" y="38" width="76" height="42" rx="3"/><path d="M28 50h34M28 60h46M28 70h26"/><rect x="104" y="38" width="76" height="16" rx="2"/><rect x="104" y="58" width="76" height="22" rx="2"/><path d="M112 47h40M112 68h30M20 90h160M20 98h76M116 98h64"/></g>,
+    <g key="real-estate"><rect x="8" y="8" width="184" height="104" rx="7"/><path d="M8 27h184M18 18h44M142 18h10m8 0h10m8 0h4"/><rect x="20" y="37" width="160" height="18" rx="3"/><path d="M29 46h54M142 46h26"/><rect x="20" y="63" width="47" height="37" rx="2"/><rect x="77" y="63" width="47" height="37" rx="2"/><rect x="134" y="63" width="46" height="37" rx="2"/><path d="M28 73h30M28 84h22M85 73h30M85 84h22M142 73h30M142 84h22"/></g>,
+    <g key="fitness"><rect x="8" y="8" width="184" height="104" rx="7"/><path d="M8 27h184M18 18h38M148 18h8m8 0h12"/><rect x="20" y="37" width="80" height="48" rx="3"/><path d="M30 49h48M30 60h34M30 71h42"/><rect x="110" y="37" width="70" height="10" rx="2"/><rect x="110" y="51" width="70" height="10" rx="2"/><rect x="110" y="65" width="70" height="10" rx="2"/><rect x="20" y="94" width="160" height="8" rx="4"/></g>,
+    <g key="saas"><rect x="8" y="8" width="184" height="104" rx="7"/><path d="M8 27h184M18 18h32M150 18h8m8 0h12"/><path d="M20 42h72M20 52h52M20 68h18M20 76h14"/><rect x="116" y="38" width="56" height="34" rx="3"/><path d="M126 50h36M126 58h22M20 88h40M20 96h28M74 88h40M74 96h28M128 88h40M128 96h28"/></g>,
+  ];
+  return <svg className="landing-wireframe" viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">{drawings[index%drawings.length]}</svg>;
+}
+
+export function Landings(){
+  const {landings}=useSiteContent();const [filter,setFilter]=useState("Todos");
+  const visible=landings.items.filter(landing=>(landing.visible??true)&&(filter==="Todos"||landing.category===filter));
+  return <section id="landings" className="content-section landings" aria-labelledby="landings-title"><div className="site-container"><Reveal><div className="landings__heading"><SectionHeader id="landings-title" eyebrow={landings.eyebrow} title={landings.title} description={landings.intro}/><div className="landing-filters" aria-label="Filtrar landings">{landings.filters.map(item=><button type="button" key={item} aria-pressed={filter===item} onClick={()=>setFilter(item)}>{item}</button>)}</div></div></Reveal><div className="landings__grid">{visible.map((landing,index)=>{const href=landing.url?.trim();const external=/^https?:\/\//.test(href??"");return <Reveal key={`${landing.title}-${index}`} delay={index*70}><article className="landing-card card-shell"><div className={`landing-card__visual landing-card__visual--${landing.accent}`} role="img" aria-label={landing.image?`Vista de ${landing.title}`:`Representación visual provisional de ${landing.title}`}><span className="landing-card__pill">{landing.category}</span>{landing.image?<img className="landing-card__image" src={landing.image} alt="" width="800" height="500" loading="lazy"/>:<LandingWireframe index={landings.items.indexOf(landing)}/>}<span className="landing-card__index">0{index+1}</span></div><div className="landing-card__body"><div><p>{landing.category}</p><h3>{landing.title}</h3></div><span className="landing-card__arrow" aria-hidden="true"><ArrowUpRight/></span><p className="landing-card__description">{landing.description}</p>{landing.features.length>0&&<ul className="landing-card__features" aria-label={`Incluye ${landing.title}`}>{landing.features.map(feature=><li key={feature}>{feature}</li>)}</ul>}{href&&<a className="landing-card__cta" href={href} target={external?"_blank":undefined} rel={external?"noreferrer":undefined}>{landing.ctaLabel?.trim()||"Ver landing"} <ArrowUpRight/></a>}</div></article></Reveal>})}</div></div></section>;
+}

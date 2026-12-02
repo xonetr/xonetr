@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {defaultLandings} from "./landingsDefaults";
 
 export function isSafeContentLink(value:string){if(value.startsWith("#")||value.startsWith("/"))return true;try{const url=new URL(value);return ["https:","http:","mailto:","tel:"].includes(url.protocol)&&(url.protocol!=="https:"||url.hostname!=="wa.me"||/^\/\d+$/.test(url.pathname))}catch{return false}}
 const linkSchema=z.string().min(1).refine(isSafeContentLink,"El enlace no usa un protocolo permitido.");
@@ -10,7 +11,7 @@ const imageEditSchema=z.object({
   width:z.number().int().positive(),height:z.number().int().positive(),size:z.number().int().nonnegative(),mime:z.string(),
 }).optional();
 
-export const siteContentSchema=z.object({
+const siteContentBaseSchema=z.object({
   brand:z.object({name:z.string().min(1),legalName:z.string().min(1)}),
   navigation:z.array(z.object({label:z.string().min(1),href:linkSchema})),
   hero:z.object({
@@ -33,9 +34,9 @@ export const siteContentSchema=z.object({
     eyebrow:z.string(),title:z.string(),description:z.string(),cta:z.object({label:z.string(),href:linkSchema}).optional(),
     steps:z.array(z.object({number:z.string(),title:z.string(),duration:z.string(),description:z.string()})),
   }),
-  projects:z.object({
-    eyebrow:z.string(),title:z.string(),filters:z.array(z.string()),
-    items:z.array(z.object({title:z.string(),category:z.string(),description:z.string(),accent:z.enum(["violet","indigo","blue","lavender"]),image:optionalAssetSchema,imageAlt:z.string().optional(),imageEdit:imageEditSchema,url:optionalLinkSchema.optional(),visible:z.boolean().optional()})),
+  landings:z.object({
+    eyebrow:z.string(),title:z.string(),intro:z.string(),filters:z.array(z.string()),
+    items:z.array(z.object({title:z.string(),category:z.string(),description:z.string(),features:z.array(z.string()).default([]),accent:z.enum(["violet","indigo","blue","lavender"]),image:optionalAssetSchema,imageAlt:z.string().optional(),imageEdit:imageEditSchema,url:optionalLinkSchema.optional(),ctaLabel:z.string().optional(),visible:z.boolean().optional()})),
   }),
   pricing:z.object({
     enabled:z.boolean(),eyebrow:z.string(),title:z.string(),intro:z.string(),
@@ -62,5 +63,32 @@ export const siteContentSchema=z.object({
   }).optional(),
 });
 
-export type SiteContent=z.infer<typeof siteContentSchema>;
+// Migra el contenido guardado con la antigua sección "projects" a "landings".
+function migrateLegacyLink(value:unknown){
+  if(!value||typeof value!=="object"||Array.isArray(value))return value;
+  const link={...value} as Record<string,unknown>;
+  return link.href==="#proyectos"?{...link,href:"#landings",label:link.label==="Proyectos"?"Landings":link.label}:link;
+}
+function migrateLegacyFooter(value:unknown){
+  if(!value||typeof value!=="object"||Array.isArray(value))return value;
+  const footer={...value} as Record<string,unknown>;
+  if(Array.isArray(footer.columns))footer.columns=footer.columns.map(column=>column&&typeof column==="object"&&!Array.isArray(column)?{...column,links:Array.isArray((column as Record<string,unknown>).links)?((column as Record<string,unknown>).links as unknown[]).map(migrateLegacyLink):(column as Record<string,unknown>).links}:column);
+  return footer;
+}
+function migrateLegacyContent(value:unknown){
+  if(!value||typeof value!=="object"||Array.isArray(value))return value;
+  const content={...value} as Record<string,unknown>;
+  if(Array.isArray(content.navigation))content.navigation=content.navigation.map(migrateLegacyLink);
+  if(content.footer!==undefined)content.footer=migrateLegacyFooter(content.footer);
+  if(content.landings===undefined&&content.projects!==undefined){
+    const {projects:_projects,...rest}=content;
+    return{...rest,landings:defaultLandings};
+  }
+  if(content.projects!==undefined){const {projects:_projects,...rest}=content;return rest}
+  return content;
+}
+
+export const siteContentSchema=z.preprocess(migrateLegacyContent,siteContentBaseSchema);
+
+export type SiteContent=z.infer<typeof siteContentBaseSchema>;
 

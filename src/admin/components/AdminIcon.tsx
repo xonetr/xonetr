@@ -7,6 +7,7 @@ const paths:Record<string,ReactNode>={
   layers:<><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></>,
   "git-branch":<><circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 11h4a6 6 0 0 0 6-3"/></>,
   "folder-kanban":<><path d="M3 6h7l2 2h9v12H3V6Z"/><path d="M8 12v4M12 11v6M16 13v3"/></>,
+  "layout-template":<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h5"/></>,
   "chart-line":<><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></>,
   columns:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16M15 4v16"/></>,
   users:<><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></>,
