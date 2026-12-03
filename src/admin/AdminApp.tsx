@@ -12,6 +12,8 @@ import {ProjectActivityPage} from "./pages/ProjectActivityPage";
 import {SectionEditorPage} from "./pages/SectionEditorPage";
 import {SettingsPage} from "./pages/SettingsPage";
 import {UsersPage} from "./pages/UsersPage";
+import "./admin.css";
+import "./admin-mobile.css";
 
 function ProtectedRoute(){
   const {session,loading}=useAdminAuth();
