@@ -16,7 +16,7 @@ export function useCursorTrail({containerRef,suspended=false}:Options){
 
   useEffect(()=>{
     const container=containerRef.current,canvas=canvasRef.current;
-    if(!container||!canvas||suspended||!cursorTrailEnabled()||window.location.pathname.startsWith("/admin"))return;
+    if(!container||!canvas||suspended||!cursorTrailEnabled()||(window.location.pathname.startsWith("/admin")||window.location.pathname.startsWith("/portal")))return;
 
     const finePointer=window.matchMedia("(pointer: fine) and (hover: hover)");
     const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");

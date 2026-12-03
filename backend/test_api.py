@@ -200,3 +200,85 @@ def test_media_keeps_original_and_edit_metadata():
         cookies={"admin_session": cookie},
     )
     assert gif.status_code == 200, gif.text
+
+
+def test_contact_form_submissions_flow():
+    client = build_client()
+    submitted = client.post(
+        "/api/forms/contact",
+        json={"name": "Ana", "email": "ana@example.com", "message": "Hola, quiero una web."},
+    )
+    assert submitted.status_code == 200, submitted.text
+
+    # El honeypot ignora en silencio los envíos automáticos.
+    honeypot = client.post(
+        "/api/forms/contact",
+        json={"name": "Bot", "email": "bot@example.com", "message": "spam", "company": "Bot SA"},
+    )
+    assert honeypot.status_code == 200, honeypot.text
+
+    assert client.get("/api/forms").status_code == 401
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": api.ADMIN_EMAIL, "password": api.ADMIN_PASSWORD},
+    )
+    assert login.status_code == 200, login.text
+    cookie = login.cookies.get("admin_session")
+    assert cookie
+
+    listing = client.get("/api/forms", cookies={"admin_session": cookie})
+    assert listing.status_code == 200, listing.text
+    items = listing.json()
+    assert len(items) == 1
+    item = items[0]
+    assert item["name"] == "Ana"
+    assert item["read"] is False
+
+    patched = client.patch(
+        f"/api/forms/{item['id']}",
+        json={"read": True},
+        cookies={"admin_session": cookie},
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["read"] is True
+
+    deleted = client.delete(f"/api/forms/{item['id']}", cookies={"admin_session": cookie})
+    assert deleted.status_code == 200, deleted.text
+    assert client.get("/api/forms", cookies={"admin_session": cookie}).json() == []
+
+
+def test_non_root_employee_can_create_employee_accounts():
+    client = build_client()
+    login = client.post(
+        "/api/auth/login",
+        json={"email": api.ADMIN_EMAIL, "password": api.ADMIN_PASSWORD},
+    )
+    assert login.status_code == 200, login.text
+    root_cookie = login.cookies.get("admin_session")
+    assert root_cookie
+
+    first = client.post(
+        "/api/users",
+        json={"name": "Empleado Uno", "email": "empleado1@xonetr.local", "password": "secret123"},
+        cookies={"admin_session": root_cookie},
+    )
+    assert first.status_code == 200, first.text
+    assert first.json()["role"] == "admin"
+    assert first.json()["is_root"] is False
+
+    employee_login = client.post(
+        "/api/auth/login",
+        json={"email": "empleado1@xonetr.local", "password": "secret123"},
+    )
+    assert employee_login.status_code == 200, employee_login.text
+    employee_cookie = employee_login.cookies.get("admin_session")
+    assert employee_cookie
+
+    second = client.post(
+        "/api/users",
+        json={"name": "Empleado Dos", "email": "empleado2@xonetr.local", "password": "secret123"},
+        cookies={"admin_session": employee_cookie},
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["role"] == "admin"

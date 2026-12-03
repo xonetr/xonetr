@@ -59,13 +59,13 @@ Los datos de contacto actuales usan dominios y números deliberadamente provisio
 
 > **Precios (reservado):** cuando se defina el modelo comercial, insertar `id="precios"` entre Landings y Equipo. La ubicación también está señalada en `src/App.tsx`.
 
-## Panel de administración
+## Portal de empleados
 
-El panel vive en `/admin` y se carga de forma diferida, separado del código de la página pública. Para probar el acceso local:
+El portal vive en `/portal` (los enlaces antiguos de `/admin` redirigen automáticamente) y se carga de forma diferida, separado del código de la página pública. Incluye la gestión de contenido, formularios recibidos, cuentas de empleados y autorizaciones. Para probar el acceso local:
 
 1. Copiar `.env.example` como `.env.local`.
 2. Definir valores propios para `VITE_ADMIN_EMAIL` y `VITE_ADMIN_PASSWORD`.
-3. Reiniciar `npm run dev` y abrir `/admin/login`.
+3. Reiniciar `npm run dev` y abrir `/portal/login`.
 
 > **Advertencia:** `MockAuthProvider` solo simula la experiencia de autenticación en el navegador. No protege rutas, datos ni operaciones. Nunca debe utilizarse como autenticación de producción.
 
@@ -77,13 +77,15 @@ Arquitectura preparada:
 - `CloudflareContentRepository`: esqueleto sin conexiones externas.
 - `AuthProvider`: contrato de autenticación; actualmente usa `MockAuthProvider`.
 
-Los editores de `/admin/editar/:seccion` mantienen un borrador de trabajo separado del contenido guardado. La vista previa usa `/admin/preview` dentro de un `iframe`, recibe el borrador mediante `postMessage` validando el origen y renderiza los mismos componentes de la página pública. El selector de dispositivo usa anchos reales de 768 px y 390 px. La acción “Abrir vista previa completa” conserva una copia temporal del borrador en este navegador y muestra una cinta de contenido no publicado.
+Los editores de `/portal/editar/:seccion` mantienen un borrador de trabajo separado del contenido guardado. La vista previa usa `/portal/preview` dentro de un `iframe`, recibe el borrador mediante `postMessage` validando el origen y renderiza los mismos componentes de la página pública. El selector de dispositivo usa anchos reales de 768 px y 390 px. La acción “Abrir vista previa completa” conserva una copia temporal del borrador en este navegador y muestra una cinta de contenido no publicado.
 
 Herramientas disponibles:
 
-- `/admin/medios`: biblioteca local con subida validada (PNG, JPG, WebP o SVG; máximo 2 MB), búsqueda, indicación de uso y eliminación confirmada.
-- `/admin/historial`: últimas diez publicaciones locales, vista previa de una versión y restauración segura como borrador.
-- `/admin/ajustes`: título y descripción SEO, imagen Open Graph, logo, favicon, acción del menú y enlaces de navegación. Incluye vistas simuladas de Google y de una tarjeta compartida.
+- `/portal/formularios`: mensajes recibidos desde el formulario público, con estado leído/no leído y eliminación confirmada.
+- `/portal/empleados`: creación y listado de cuentas de empleados. Por ahora todas las cuentas tienen el mismo acceso.
+- `/portal/medios`: biblioteca con subida validada (PNG, JPG, WebP o SVG; máximo 2 MB), búsqueda, indicación de uso y eliminación confirmada.
+- `/portal/historial`: últimas diez publicaciones locales, vista previa de una versión y restauración segura como borrador.
+- `/portal/ajustes`: título y descripción SEO, imagen Open Graph, logo, favicon, acción del menú y enlaces de navegación. Incluye vistas simuladas de Google y de una tarjeta compartida.
 
 Los campos de imagen del panel cargan de forma diferida un editor basado en `react-easy-crop`. Se eligió esta dependencia porque resuelve de forma accesible y probada el arrastre, zoom, gestos táctiles, rotación y cálculo del área de recorte sin incorporar un editor gráfico pesado. El procesamiento y la compresión final siguen ejecutándose en un canvas local; nada se envía al repositorio hasta pulsar “Aplicar”.
 
