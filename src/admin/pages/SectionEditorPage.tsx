@@ -8,7 +8,7 @@ import { AdminIcon } from "../components/AdminIcon";
 import { ImageField, LinkField, ListEditor, SelectField, TagsField, TextAreaField, TextField, ToggleField } from "../components/forms";
 import { storeFullPreview, type PreviewMessage } from "./PreviewPage";
 
-type SectionSlug = "inicio" | "nosotros" | "servicios" | "proceso" | "proyectos" | "precios" | "proposito" | "equipo" | "faq" | "contacto" | "footer";
+type SectionSlug = "inicio" | "nosotros" | "servicios" | "proceso" | "landings" | "precios" | "proposito" | "equipo" | "faq" | "contacto" | "footer";
 type Pricing = NonNullable<SiteContent["pricing"]>;
 const requiredError = (value: string) => (value.trim() ? undefined : "Este campo es obligatorio.");
 const defaultPricing: Pricing = {
@@ -18,14 +18,16 @@ const defaultPricing: Pricing = {
   intro: "",
   plans: [],
 };
-const defaultProject = (): SiteContent["projects"]["items"][number] => ({
-  title: "Nuevo proyecto",
+const defaultLanding = (): SiteContent["landings"]["items"][number] => ({
+  title: "Nueva landing",
   category: "Web",
   description: "",
+  features: [],
   accent: "violet",
   image: "",
   imageAlt: "",
   url: "",
+  ctaLabel: "Ver landing",
   visible: true,
 });
 
@@ -53,7 +55,7 @@ const editorAnchors: Record<SectionSlug, string[]> = {
   nosotros: ["Encabezado", "Bloque de código 1", "Bloque de código 2"],
   servicios: ["Encabezado", "Servicios"],
   proceso: ["Encabezado", "Pasos"],
-  proyectos: ["Encabezado", "Proyectos"],
+  landings: ["Encabezado", "Landings"],
   precios: ["Contenido provisional", "Planes"],
   proposito: ["Propósito", "Principios"],
   equipo: ["Encabezado", "Integrantes"],
@@ -343,37 +345,40 @@ function EditorFields({ section, content, onChange }: { section: SectionSlug; co
       </>
     );
   }
-  if (section === "proyectos") {
-    const value = content.projects;
+  if (section === "landings") {
+    const value = content.landings;
     return (
       <>
         <FormSection title="Encabezado">
-          <TextField label="Etiqueta" value={value.eyebrow} onChange={(eyebrow) => set("projects", { ...value, eyebrow })} />
-          <TextField label="Título" value={value.title} onChange={(title) => set("projects", { ...value, title })} required />
-          <p className="admin-field-note">Las categorías de filtros se derivan automáticamente de los proyectos visibles.</p>
+          <TextField label="Etiqueta" value={value.eyebrow} onChange={(eyebrow) => set("landings", { ...value, eyebrow })} />
+          <TextField label="Título" value={value.title} onChange={(title) => set("landings", { ...value, title })} required />
+          <TextAreaField label="Introducción" value={value.intro} onChange={(intro) => set("landings", { ...value, intro })} maxLength={220} />
+          <p className="admin-field-note">Las categorías de filtros se derivan automáticamente de las landings visibles.</p>
         </FormSection>
         <ListEditor
-          label="Proyectos"
+          label="Landings"
           items={value.items}
           onChange={(items) =>
-            set("projects", {
+            set("landings", {
               ...value,
               items,
               filters: ["Todos", ...Array.from(new Set(items.map((item) => item.category).filter(Boolean)))],
             })
           }
-          createItem={defaultProject}
+          createItem={defaultLanding}
           getLabel={(item) => item.title}
           renderItem={(item, _index, change) => (
             <>
-              <ToggleField label="Mostrar proyecto" checked={item.visible !== false} onChange={(visible) => change({ ...item, visible })} />
+              <ToggleField label="Mostrar landing" checked={item.visible !== false} onChange={(visible) => change({ ...item, visible })} />
               <TextField label="Título" value={item.title} onChange={(title) => change({ ...item, title })} required />
               <TextAreaField label="Descripción" value={item.description} onChange={(description) => change({ ...item, description })} maxLength={220} />
-              <TextField label="Categoría" value={item.category} onChange={(category) => change({ ...item, category })} required />
+              <TextField label="Categoría" value={item.category} onChange={(category) => change({ ...item, category })} required help="Se usa para los filtros de la sección." />
+              <TagsField label="Secciones incluidas" value={item.features} onChange={(features) => change({ ...item, features })} />
               <SelectField label="Variación de brillo" value={item.accent} onChange={(accent) => change({ ...item, accent: accent as typeof item.accent })} options={["violet", "indigo", "blue", "lavender"].map((option) => ({ label: option, value: option }))} />
-              <LinkField label="URL opcional" value={item.url ?? ""} onChange={(url) => change({ ...item, url })} />
+              <TextField label="Texto del enlace" value={item.ctaLabel ?? "Ver landing"} onChange={(ctaLabel) => change({ ...item, ctaLabel })} />
+              <LinkField label="URL del ejemplo" value={item.url ?? ""} onChange={(url) => change({ ...item, url })} help="Si queda vacío, la tarjeta se muestra sin enlace." />
               <ImageField
-                label="Imagen del proyecto"
+                label="Imagen de la landing"
                 value={{
                   url: item.image ?? "",
                   alt: item.imageAlt ?? "",
@@ -823,9 +828,11 @@ function LivePreview({ content, section }: { content: SiteContent; section: Sect
   );
 }
 
+const legacySectionSlugs: Record<string, SectionSlug> = { proyectos: "landings" };
+
 export function SectionEditorPage() {
   const { section } = useParams();
-  const slug = (section ?? "") as SectionSlug;
+  const slug = (legacySectionSlugs[section ?? ""] ?? section ?? "") as SectionSlug;
   const item = editableSections.find((entry) => entry.to.endsWith(`/${slug}`));
   const { draft, loading, error, updateDraft, reload } = useAdminContent();
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");

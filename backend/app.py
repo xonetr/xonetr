@@ -1468,7 +1468,7 @@ CONTENT_SECTION_LABELS = {
     'whatWeDo': '¿Qué hacemos?',
     'services': '¿Qué ofrecemos?',
     'process': '¿Cómo trabajamos?',
-    'projects': 'Proyectos',
+    'landings': 'Landings',
     'pricing': 'Precios',
     'team': 'Equipo',
     'purpose': '¿Qué queremos?',

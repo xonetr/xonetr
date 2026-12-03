@@ -45,7 +45,7 @@ Los textos provisionales están marcados con `TODO` en `src/content.ts`. Las fut
 
 ## Alcance actual
 
-Incluye la web corporativa completa: navegación responsive, Hero, ¿Qué hacemos?, servicios, proceso, proyectos filtrables, equipo interactivo, propósito, FAQ, contacto y footer.
+Incluye la web corporativa completa: navegación responsive, Hero, ¿Qué hacemos?, servicios, proceso, landings de ejemplo filtrables, equipo interactivo, propósito, FAQ, contacto y footer.
 
 ## Formulario
 
@@ -57,7 +57,7 @@ VITE_FORM_ENDPOINT=https://endpoint-del-formulario
 
 Los datos de contacto actuales usan dominios y números deliberadamente provisionales; reemplazarlos en `src/content.ts` antes de publicar.
 
-> **Precios (reservado):** cuando se defina el modelo comercial, insertar `id="precios"` entre Proyectos y Equipo. La ubicación también está señalada en `src/App.tsx`.
+> **Precios (reservado):** cuando se defina el modelo comercial, insertar `id="precios"` entre Landings y Equipo. La ubicación también está señalada en `src/App.tsx`.
 
 ## Panel de administración
 

@@ -12,7 +12,7 @@ export type VersionInfo={
 
 export type VersionAuthor={name?:string;email:string};
 
-export const CONTENT_SECTION_LABELS:Partial<Record<keyof SiteContent,string>>={navigation:"Navegación",hero:"Inicio",whatWeDo:"¿Qué hacemos?",services:"¿Qué ofrecemos?",process:"¿Cómo trabajamos?",projects:"Proyectos",pricing:"Precios",team:"Equipo",purpose:"¿Qué queremos?",faq:"FAQ",contact:"Contacto",footer:"Pie de página",legal:"Textos legales",settings:"Ajustes del sitio",brand:"Marca"};
+export const CONTENT_SECTION_LABELS:Partial<Record<keyof SiteContent,string>>={navigation:"Navegación",hero:"Inicio",whatWeDo:"¿Qué hacemos?",services:"¿Qué ofrecemos?",process:"¿Cómo trabajamos?",landings:"Landings",pricing:"Precios",team:"Equipo",purpose:"¿Qué queremos?",faq:"FAQ",contact:"Contacto",footer:"Pie de página",legal:"Textos legales",settings:"Ajustes del sitio",brand:"Marca"};
 
 export function getChangedSectionLabels(next:SiteContent,previous:SiteContent){return(Object.keys(next) as Array<keyof SiteContent>).filter(key=>JSON.stringify(next[key])!==JSON.stringify(previous[key])).map(key=>CONTENT_SECTION_LABELS[key]??String(key))}
 export function summarizeChangedSections(sections:string[]){if(!sections.length)return"Publicación sin cambios";return sections.length<=3?sections.join(", "):`${sections.length} secciones modificadas`}

@@ -6,7 +6,7 @@ import {siteContentSchema,type SiteContent} from "../../content/schema";
 
 export type PreviewMessage={type:"xonetr:preview-content";content:SiteContent;section?:string};
 
-const sectionIds:Record<string,string>={inicio:"inicio",nosotros:"nosotros",servicios:"servicios",proceso:"proceso",proyectos:"proyectos",precios:"precios",proposito:"proposito",equipo:"equipo",faq:"faq",contacto:"contacto",footer:"site-footer"};
+const sectionIds:Record<string,string>={inicio:"inicio",nosotros:"nosotros",servicios:"servicios",proceso:"proceso",landings:"landings",precios:"precios",proposito:"proposito",equipo:"equipo",faq:"faq",contacto:"contacto",footer:"site-footer"};
 const storageKey="xonetr.admin.full-preview";
 
 function readStoredPreview(){try{const raw=localStorage.getItem(storageKey);return raw?siteContentSchema.parse(JSON.parse(raw)):null}catch{return null}}
