@@ -53,9 +53,10 @@ function seriesDate(iso:string){return new Date(`${iso}T12:00:00Z`)}
 
 type Coordinate={x:number;y:number;value:number};
 
-function smoothPath(coordinates:Array<[number,number]>){
+function smoothPath(coordinates:Array<[number,number]>,minY:number,maxY:number){
   if(coordinates.length===0)return"";
   if(coordinates.length===1)return`M ${coordinates[0][0].toFixed(2)} ${coordinates[0][1].toFixed(2)}`;
+  const clampY=(value:number)=>Math.max(minY,Math.min(maxY,value));
   let path=`M ${coordinates[0][0].toFixed(2)} ${coordinates[0][1].toFixed(2)}`;
   for(let index=0;index<coordinates.length-1;index++){
     const previous=coordinates[index-1]??coordinates[index];
@@ -63,9 +64,9 @@ function smoothPath(coordinates:Array<[number,number]>){
     const next=coordinates[index+1];
     const after=coordinates[index+2]??next;
     const control1x=current[0]+(next[0]-previous[0])/6;
-    const control1y=current[1]+(next[1]-previous[1])/6;
+    const control1y=clampY(current[1]+(next[1]-previous[1])/6);
     const control2x=next[0]-(after[0]-current[0])/6;
-    const control2y=next[1]-(after[1]-current[1])/6;
+    const control2y=clampY(next[1]-(after[1]-current[1])/6);
     path+=` C ${control1x.toFixed(2)} ${control1y.toFixed(2)}, ${control2x.toFixed(2)} ${control2y.toFixed(2)}, ${next[0].toFixed(2)} ${next[1].toFixed(2)}`;
   }
   return path;
@@ -84,7 +85,7 @@ function TrendChart({id,points,label,formatValue}:{id:string;points:TrendPoint[]
     const y=span===0?(max===0?height-padBottom:height/2):padTop+(1-(point.value-min)/span)*(height-padTop-padBottom);
     return [{x,y,value:point.value}];
   });
-  const line=smoothPath(coordinates.map(coordinate=>[coordinate.x,coordinate.y]));
+  const line=smoothPath(coordinates.map(coordinate=>[coordinate.x,coordinate.y]),padTop,height-padBottom);
   const last=coordinates[coordinates.length-1];
   const area=coordinates.length>1?`${line} L ${last.x.toFixed(2)} ${height-padBottom} L ${coordinates[0].x.toFixed(2)} ${height-padBottom} Z`:"";
   const tickIndexes=Array.from(new Set([0,Math.round((points.length-1)/3),Math.round(((points.length-1)*2)/3),points.length-1])).filter(index=>index>=0&&index<points.length);
