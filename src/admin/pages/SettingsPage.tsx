@@ -102,7 +102,7 @@ export function SettingsPage() {
               recommended={{ width: 1200, height: 630 }}
               maxSize={{ width: 1200, height: 630 }}
               contextPreview="share"
-              help="Provisionalmente se guarda como data URL en este navegador."
+              help="Se usa como miniatura al compartir el sitio en redes sociales."
             />
             <AssetAdvice src={settings.ogImage ?? ""} type="share" />
           </section>

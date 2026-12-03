@@ -8,7 +8,7 @@ import "./orbit-animation.css";
 import "./team-socials.css";
 import "./responsive-fixes.css";
 
-const isAdminRoute=window.location.pathname.startsWith("/admin");
+const isAdminRoute=window.location.pathname.startsWith("/admin")||window.location.pathname.startsWith("/portal");
 document.documentElement.classList.add("scrollbar-custom");
 const AdminApp=lazy(()=>import("./admin/AdminApp"));
 if(isAdminRoute){

@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sqlite3
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -161,6 +162,20 @@ def serialize_user(row: sqlite3.Row | None) -> dict[str, Any] | None:
         'created_at': row['created_at'],
         'active': bool(row['active']),
         'is_root': bool(row['is_root']) if 'is_root' in row.keys() else False,
+    }
+
+
+def serialize_form_submission(row: sqlite3.Row | None) -> dict[str, Any] | None:
+    if row is None:
+        return None
+    return {
+        'id': row['id'],
+        'form_type': row['form_type'],
+        'name': row['name'],
+        'email': row['email'],
+        'message': row['message'],
+        'created_at': row['created_at'],
+        'read': bool(row['is_read']),
     }
 
 
@@ -323,6 +338,17 @@ def initialize_database() -> None:
                 original_type TEXT,
                 edit TEXT,
                 created_at TEXT NOT NULL
+            );
+
+            -- Mensajes enviados desde los formularios públicos del sitio.
+            CREATE TABLE IF NOT EXISTS form_submissions (
+                id TEXT PRIMARY KEY,
+                form_type TEXT NOT NULL DEFAULT 'contact',
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                message TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                is_read INTEGER NOT NULL DEFAULT 0
             );
 
             CREATE TABLE IF NOT EXISTS signing_keys (
@@ -961,18 +987,16 @@ def list_users(session: str | None = Cookie(default=None, alias='admin_session')
 
 @app.post('/api/users')
 def create_managed_user(payload: dict[str, Any], session: str | None = Cookie(default=None, alias='admin_session')):
-    current_user = require_admin(session)
+    require_admin(session)
     name = str(payload.get('name', '')).strip()
     email = str(payload.get('email', '')).strip().lower()
     password = str(payload.get('password', ''))
-    role = str(payload.get('role', 'viewer')).strip().lower()
+    role = str(payload.get('role', 'admin')).strip().lower()
 
     if not name or not email or len(password) < 6:
         raise HTTPException(status_code=400, detail='Nombre, email y contraseña válida son obligatorios.')
     if role not in {'admin', 'developer', 'viewer'}:
         raise HTTPException(status_code=400, detail='El rol no es válido.')
-    if not current_user.get('is_root') and role == 'admin':
-        raise HTTPException(status_code=403, detail='Solo el administrador raíz puede crear cuentas administrativas.')
     if get_user_by_email(email) is not None:
         raise HTTPException(status_code=409, detail='Ya existe un usuario con ese email.')
 
@@ -1417,6 +1441,58 @@ def analytics_summary(range_days: int = 7, session: str | None = Cookie(default=
         'published_changes_week': published_changes_week,
         'last_published_at': last_published['created_at'] if last_published else None,
     }
+
+
+@app.post('/api/forms/contact')
+def submit_contact_form(payload: dict[str, Any], request: Request):
+    # Honeypot: si el campo oculto viene completo, se ignora en silencio.
+    if str(payload.get('company', '')).strip():
+        return {'ok': True}
+    name = str(payload.get('name', '')).strip()
+    email = str(payload.get('email', '')).strip().lower()
+    message = str(payload.get('message', '')).strip()
+    if not name or not email or not message:
+        raise HTTPException(status_code=400, detail='Nombre, correo y mensaje son obligatorios.')
+    if len(name) > 120 or len(email) > 200 or len(message) > 5000:
+        raise HTTPException(status_code=400, detail='El formulario supera el tamaño permitido.')
+    if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+        raise HTTPException(status_code=400, detail='El correo no es válido.')
+    with connection() as db:
+        db.execute(
+            'INSERT INTO form_submissions(id, form_type, name, email, message, created_at, is_read) VALUES(?, ?, ?, ?, ?, ?, 0)',
+            (str(uuid.uuid4()), 'contact', name, email, message, utc_now()),
+        )
+    return {'ok': True}
+
+
+@app.get('/api/forms')
+def list_form_submissions(session: str | None = Cookie(default=None, alias='admin_session')):
+    require_session_user(session)
+    with connection() as db:
+        rows = db.execute('SELECT * FROM form_submissions ORDER BY created_at DESC').fetchall()
+    return [serialize_form_submission(row) for row in rows]
+
+
+@app.patch('/api/forms/{submission_id}')
+def update_form_submission(submission_id: str, payload: dict[str, Any], session: str | None = Cookie(default=None, alias='admin_session')):
+    require_session_user(session)
+    read = bool(payload.get('read', True))
+    with connection() as db:
+        cursor = db.execute('UPDATE form_submissions SET is_read = ? WHERE id = ?', (1 if read else 0, submission_id))
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail='Formulario no encontrado.')
+        row = db.execute('SELECT * FROM form_submissions WHERE id = ?', (submission_id,)).fetchone()
+    return serialize_form_submission(row)
+
+
+@app.delete('/api/forms/{submission_id}')
+def delete_form_submission(submission_id: str, session: str | None = Cookie(default=None, alias='admin_session')):
+    require_session_user(session)
+    with connection() as db:
+        cursor = db.execute('DELETE FROM form_submissions WHERE id = ?', (submission_id,))
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail='Formulario no encontrado.')
+    return {'ok': True}
 
 
 @app.get('/api/content/published')

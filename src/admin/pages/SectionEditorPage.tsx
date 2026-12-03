@@ -799,7 +799,7 @@ function LivePreview({ content, section }: { content: SiteContent; section: Sect
             </button>
           ))}
         </div>
-        <a className="admin-link-button" href="/admin/preview?full=1" target="_blank" rel="noreferrer" aria-disabled={!valid.success} onClick={prepareFull}>
+        <a className="admin-link-button" href="/portal/preview?full=1" target="_blank" rel="noreferrer" aria-disabled={!valid.success} onClick={prepareFull}>
           Abrir vista previa completa <AdminIcon name="arrow-up-right" className="admin-symbol" />
         </a>
       </div>
@@ -813,7 +813,7 @@ function LivePreview({ content, section }: { content: SiteContent; section: Sect
           <iframe
             ref={frame}
             title="Vista previa en vivo"
-            src="/admin/preview"
+            src="/portal/preview"
             scrolling="no"
             onLoad={send}
             style={{

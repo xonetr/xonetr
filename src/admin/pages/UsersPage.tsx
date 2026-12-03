@@ -1,6 +1,6 @@
 import {useEffect,useState,type FormEvent} from "react";
-import {Toast} from "../components/Toast";
 import {AdminIcon} from "../components/AdminIcon";
+import {Toast} from "../components/Toast";
 
 type ManagedUser={
   id:string;
@@ -12,14 +12,15 @@ type ManagedUser={
   created_at:string;
 };
 
+const defaultForm={name:"",email:"",password:""};
+const dateFormatter=new Intl.DateTimeFormat("es-PY",{dateStyle:"medium"});
+
 async function api(path:string,options:RequestInit={}){
   const response=await fetch(path,{credentials:"include",...options,headers:options.headers});
   const body=await response.json().catch(()=>null);
   if(!response.ok)throw new Error(body?.detail??"No se pudo completar la operación.");
   return body as any;
 }
-
-const defaultForm={name:"",email:"",password:"",role:"viewer" as "admin"|"developer"|"viewer"};
 
 export function UsersPage(){
   const [items,setItems]=useState<ManagedUser[]>([]);
@@ -32,12 +33,12 @@ export function UsersPage(){
   const load=async()=>{
     setLoading(true);
     setError("");
-    try {
+    try{
       const result=await api("/api/users");
       setItems(Array.isArray(result)?result:[]);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudieron cargar los usuarios.");
-    } finally {
+    }catch(cause){
+      setError(cause instanceof Error?cause.message:"No se pudieron cargar los empleados.");
+    }finally{
       setLoading(false);
     }
   };
@@ -48,18 +49,18 @@ export function UsersPage(){
     event.preventDefault();
     setBusy(true);
     setError("");
-    try {
-      await api("/api/users", {
+    try{
+      await api("/api/users",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(form),
+        body:JSON.stringify({...form,role:"admin"}),
       });
       setForm(defaultForm);
-      setToast("Usuario creado correctamente.");
+      setToast("Cuenta de empleado creada.");
       await load();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo crear el usuario.");
-    } finally {
+    }catch(cause){
+      setError(cause instanceof Error?cause.message:"No se pudo crear la cuenta.");
+    }finally{
       setBusy(false);
     }
   };
@@ -67,80 +68,73 @@ export function UsersPage(){
   return <div className="admin-tool-page">
     <header className="admin-tool-heading">
       <div>
-        <p className="admin-kicker">// ACCESO</p>
-        <h2>Usuarios del panel</h2>
-        <p>El administrador raíz permanece protegido y puede crear cuentas para administrar licencias, operaciones y equipo.</p>
+        <p className="admin-kicker">// EQUIPO</p>
+        <h2>Empleados de XONETR</h2>
+        <p>Las cuentas de este portal permiten administrar el contenido, los formularios y el resto del sistema. Por ahora todos los empleados tienen el mismo acceso.</p>
       </div>
+      <span className="admin-status-pill">{items.length} {items.length===1?"cuenta":"cuentas"}</span>
     </header>
 
     <section className="admin-panel-card">
       <div className="admin-panel-card__heading">
         <div>
           <p className="admin-kicker">// CREAR</p>
-          <h2>Registrar nueva cuenta</h2>
+          <h2>Nueva cuenta de empleado</h2>
         </div>
       </div>
 
       <form onSubmit={onSubmit}>
         <div className="admin-field">
           <div className="admin-field__heading"><label htmlFor="user-name">Nombre</label></div>
-          <input id="user-name" value={form.name} onChange={event=>setForm(current=>({...current,name:event.target.value}))} required />
+          <input id="user-name" value={form.name} autoComplete="name" onChange={event=>setForm(current=>({...current,name:event.target.value}))} required/>
         </div>
 
         <div className="admin-field">
           <div className="admin-field__heading"><label htmlFor="user-email">Correo</label></div>
-          <input id="user-email" type="email" value={form.email} onChange={event=>setForm(current=>({...current,email:event.target.value}))} required />
+          <input id="user-email" type="email" value={form.email} autoComplete="email" onChange={event=>setForm(current=>({...current,email:event.target.value}))} required/>
         </div>
 
         <div className="admin-field">
-          <div className="admin-field__heading"><label htmlFor="user-password">Contraseña</label></div>
-          <input id="user-password" type="password" minLength={6} value={form.password} onChange={event=>setForm(current=>({...current,password:event.target.value}))} required />
+          <div className="admin-field__heading"><label htmlFor="user-password">Contraseña inicial</label></div>
+          <input id="user-password" type="password" minLength={6} value={form.password} autoComplete="new-password" onChange={event=>setForm(current=>({...current,password:event.target.value}))} required/>
+          <p className="admin-field__help">Mínimo 6 caracteres. Compartila con la persona por un canal privado.</p>
         </div>
 
-        <div className="admin-field">
-          <div className="admin-field__heading"><label htmlFor="user-role">Rol</label></div>
-          <select id="user-role" value={form.role} onChange={event=>setForm(current=>({...current,role:event.target.value as typeof current.role}))}>
-            <option value="viewer">Viewer</option>
-            <option value="developer">Developer</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-
-        <button className="admin-button admin-button--primary" type="submit" disabled={busy}>{busy?"Creando…":"Crear usuario"}</button>
+        <button className="admin-button admin-button--primary" type="submit" disabled={busy}>{busy?"Creando…":"Crear cuenta"}</button>
       </form>
 
-      {error && <div className="admin-inline-error" role="alert"><span>{error}</span></div>}
+      {error&&<div className="admin-inline-error" role="alert"><span>{error}</span><button type="button" onClick={()=>void load()}>Reintentar</button></div>}
     </section>
 
     <section className="admin-panel-card">
       <div className="admin-panel-card__heading">
         <div>
-          <p className="admin-kicker">// LISTA</p>
-          <h2>Usuarios activos</h2>
+          <p className="admin-kicker">// CUENTAS ACTIVAS</p>
+          <h2>Equipo con acceso</h2>
         </div>
       </div>
 
-      {loading ? <p>Cargando usuarios…</p> : items.length === 0 ? <div className="admin-empty"><span aria-hidden="true"><AdminIcon name="plus" className="admin-symbol"/></span><p>No hay usuarios activos.</p></div> : (
+      {loading?<p>Cargando empleados…</p>:items.length===0?<div className="admin-empty"><span aria-hidden="true"><AdminIcon name="users" className="admin-symbol"/></span><p>No hay cuentas activas.</p></div>:(
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
                 <th>Nombre</th>
                 <th>Correo</th>
-                <th>Rol</th>
+                <th>Alta</th>
                 <th>Estado</th>
               </tr>
             </thead>
             <tbody>
-              {items.map((user)=>(
+              {items.map(user=>(
                 <tr key={user.id}>
                   <td>
                     <strong>{user.name}</strong>
-                    {user.is_root && <small style={{display:"block",marginTop:"4px",color:"var(--accent)"}}>Root</small>}
+                    {user.is_root&&<small style={{display:"block",marginTop:"4px",color:"var(--accent)"}}>Cuenta principal</small>}
                   </td>
                   <td>{user.email}</td>
-                  <td>{user.role}</td>
-                  <td>{user.is_root ? "Inmutable" : user.active ? "Activo" : "Inactivo"}</td>
+                  <td>{dateFormatter.format(new Date(user.created_at))}</td>
+                  <td>{user.active?"Activo":"Inactivo"}</td>
                 </tr>
               ))}
             </tbody>
