@@ -17,7 +17,10 @@ type Priority="Baja"|"Media"|"Alta";
 type Task={id:string;title:string;assignee:string;priority:Priority;column:ColumnId;color:string};
 
 const STORAGE_KEY="xonetr.admin.project-activity.tasks";
-type AnalyticsSummary={total_visits:number;unique_visitors:number;active_projects:number;open_tasks:number;visits_by_day:Array<{day:string;total:number}>;visit_change_percent:number;published_changes_month:number;published_changes_week:number;last_published_at:string|null};
+type DailyPoint={day:string;total:number};
+type TimeSincePoint={day:string;hours:number|null};
+type AnalyticsSummary={total_visits:number;unique_visitors:number;active_projects:number;open_tasks:number;visits_by_day:DailyPoint[];visits_series:DailyPoint[];published_series:DailyPoint[];time_since_publish_series:TimeSincePoint[];visit_change_percent:number;published_changes_month:number;published_changes_week:number;last_published_at:string|null};
+type TrendPoint={value:number|null;label:string};
 const columns:Array<{id:ColumnId;label:string}>=[
   {id:"backlog",label:"Backlog"},
   {id:"in_progress",label:"En curso"},
@@ -44,24 +47,66 @@ function readTasks(){
 
 function initials(name:string){return name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"?"}
 
-function TrendChart({id,line,area,label,ticks,formatValue}:{id:string;line:string;area:string;label:string;ticks:string[];formatValue:(ratio:number)=>string}){
-  const lineRef=useRef<SVGPathElement>(null);const [hoverPoint,setHoverPoint]=useState<{x:number;y:number;value:string}|null>(null);
-  const followCurve=(event:ReactPointerEvent<SVGSVGElement>)=>{
-    const path=lineRef.current;if(!path)return;
-    const bounds=event.currentTarget.getBoundingClientRect();const targetX=Math.max(4,Math.min(156,((event.clientX-bounds.left)/bounds.width)*160));
-    const length=path.getTotalLength();let nearest=path.getPointAtLength(0);let distance=Number.POSITIVE_INFINITY;
-    for(let index=0;index<=120;index++){const point=path.getPointAtLength((index/120)*length);const delta=Math.abs(point.x-targetX);if(delta<distance){distance=delta;nearest=point}}
-    const ratio=Math.max(0,Math.min(1,(68-nearest.y)/60));setHoverPoint({x:nearest.x,y:nearest.y,value:formatValue(ratio)});
+const shortWeekday=new Intl.DateTimeFormat("es",{weekday:"short",timeZone:"UTC"});
+const dayNumber=new Intl.DateTimeFormat("es",{day:"numeric",timeZone:"UTC"});
+function seriesDate(iso:string){return new Date(`${iso}T12:00:00Z`)}
+
+type Coordinate={x:number;y:number;value:number};
+
+function smoothPath(coordinates:Array<[number,number]>){
+  if(coordinates.length===0)return"";
+  if(coordinates.length===1)return`M ${coordinates[0][0].toFixed(2)} ${coordinates[0][1].toFixed(2)}`;
+  let path=`M ${coordinates[0][0].toFixed(2)} ${coordinates[0][1].toFixed(2)}`;
+  for(let index=0;index<coordinates.length-1;index++){
+    const previous=coordinates[index-1]??coordinates[index];
+    const current=coordinates[index];
+    const next=coordinates[index+1];
+    const after=coordinates[index+2]??next;
+    const control1x=current[0]+(next[0]-previous[0])/6;
+    const control1y=current[1]+(next[1]-previous[1])/6;
+    const control2x=next[0]-(after[0]-current[0])/6;
+    const control2y=next[1]-(after[1]-current[1])/6;
+    path+=` C ${control1x.toFixed(2)} ${control1y.toFixed(2)}, ${control2x.toFixed(2)} ${control2y.toFixed(2)}, ${next[0].toFixed(2)} ${next[1].toFixed(2)}`;
+  }
+  return path;
+}
+
+function TrendChart({id,points,label,formatValue}:{id:string;points:TrendPoint[];label:string;formatValue:(value:number)=>string}){
+  const width=160,height=78,padX=5,padTop=8,padBottom=8;
+  const [hover,setHover]=useState<Coordinate|null>(null);
+  const values=points.flatMap(point=>point.value===null?[]:[point.value]);
+  const max=values.length?Math.max(...values):0;
+  const min=values.length?Math.min(...values):0;
+  const span=max-min;
+  const coordinates:Coordinate[]=points.flatMap((point,index)=>{
+    if(point.value===null)return[];
+    const x=points.length===1?width/2:padX+(index/(points.length-1))*(width-padX*2);
+    const y=span===0?(max===0?height-padBottom:height/2):padTop+(1-(point.value-min)/span)*(height-padTop-padBottom);
+    return [{x,y,value:point.value}];
+  });
+  const line=smoothPath(coordinates.map(coordinate=>[coordinate.x,coordinate.y]));
+  const last=coordinates[coordinates.length-1];
+  const area=coordinates.length>1?`${line} L ${last.x.toFixed(2)} ${height-padBottom} L ${coordinates[0].x.toFixed(2)} ${height-padBottom} Z`:"";
+  const tickIndexes=Array.from(new Set([0,Math.round((points.length-1)/3),Math.round(((points.length-1)*2)/3),points.length-1])).filter(index=>index>=0&&index<points.length);
+  const ticks=tickIndexes.map(index=>points[index].label);
+  const follow=(event:ReactPointerEvent<SVGSVGElement>)=>{
+    if(!coordinates.length)return;
+    const bounds=event.currentTarget.getBoundingClientRect();
+    const targetX=padX+Math.max(0,Math.min(1,(event.clientX-bounds.left)/bounds.width))*(width-padX*2);
+    let nearest=coordinates[0];let distance=Number.POSITIVE_INFINITY;
+    for(const coordinate of coordinates){const delta=Math.abs(coordinate.x-targetX);if(delta<distance){distance=delta;nearest=coordinate}}
+    setHover(nearest);
   };
   return <div className="project-metric__chart">
-    <svg viewBox="0 0 160 78" role="img" aria-label={`${label}. Pasa el cursor para explorar los valores.`} preserveAspectRatio="none" onPointerEnter={followCurve} onPointerMove={followCurve} onPointerLeave={()=>setHoverPoint(null)}>
+    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${label}. Pasa el cursor para explorar los valores.`} preserveAspectRatio="none" onPointerEnter={follow} onPointerMove={follow} onPointerLeave={()=>setHover(null)}>
       <defs><linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--accent)" stopOpacity=".3"/><stop offset="100%" stopColor="var(--accent)" stopOpacity="0"/></linearGradient></defs>
-      <path className="project-metric__area" d={area} fill={`url(#${id}-fill)`}/>
-      <path ref={lineRef} className="project-metric__line" d={line} vectorEffect="non-scaling-stroke"/>
-      {hoverPoint&&<g className="project-metric__point" transform={`translate(${hoverPoint.x} ${hoverPoint.y})`}><line y1="5" y2={72-hoverPoint.y}/><circle r="3.2"/></g>}
+      {area&&<path className="project-metric__area" d={area} fill={`url(#${id}-fill)`}/>}
+      {line&&<path className="project-metric__line" d={line} vectorEffect="non-scaling-stroke"/>}
+      {coordinates.length===1&&<circle className="project-metric__point" cx={coordinates[0].x} cy={coordinates[0].y} r="3"/>}
+      {hover&&<g className="project-metric__point" transform={`translate(${hover.x} ${hover.y})`}><line y1="5" y2={height-padBottom-hover.y}/><circle r="3.2"/></g>}
     </svg>
-    {hoverPoint&&<span className="project-metric__tooltip" style={{left:`${Math.max(10,Math.min(90,(hoverPoint.x/160)*100))}%`,top:`${(hoverPoint.y/78)*100}%`}}>{hoverPoint.value}</span>}
-    <span className="project-metric__ticks" aria-hidden="true">{ticks.map(tick=><i key={tick}>{tick}</i>)}</span>
+    {hover&&<span className="project-metric__tooltip" style={{left:`${Math.max(10,Math.min(90,(hover.x/width)*100))}%`,top:`${(hover.y/height)*100}%`}}>{formatValue(hover.value)}</span>}
+    <span className="project-metric__ticks" aria-hidden="true">{ticks.map((tick,index)=><i key={`${tick}-${index}`}>{tick}</i>)}</span>
   </div>;
 }
 
@@ -115,6 +160,9 @@ export function ProjectActivityPage(){
       .then((data:AnalyticsSummary)=>setAnalytics(data))
       .catch(error=>setAnalyticsError(error instanceof Error?error.message:"No se pudieron cargar las estadísticas."));
   },[]);
+  const visitPoints:TrendPoint[]=(analytics?.visits_series??[]).map(point=>({value:point.total,label:shortWeekday.format(seriesDate(point.day))}));
+  const publishedPoints:TrendPoint[]=(analytics?.published_series??[]).map(point=>({value:point.total,label:dayNumber.format(seriesDate(point.day))}));
+  const timePoints:TrendPoint[]=(analytics?.time_since_publish_series??[]).map(point=>({value:point.hours,label:shortWeekday.format(seriesDate(point.day))}));
   const moveToColumn=(taskId:string,column:ColumnId)=>setTasks(current=>current.map(task=>task.id===taskId?{...task,column}:task));
   const moveWithArrow=(taskId:string,direction:-1|1)=>setTasks(current=>current.map(task=>{if(task.id!==taskId)return task;const currentIndex=columns.findIndex(column=>column.id===task.column);const next=columns[Math.max(0,Math.min(columns.length-1,currentIndex+direction))];if(next.id!==task.column)setAnnouncement(`${task.title} movida a ${next.label}`);return{...task,column:next.id}}));
   const onDragEnd=({active,over}:DragEndEvent)=>{if(!over||!columns.some(column=>column.id===over.id))return;const destination=over.id as ColumnId;const task=tasks.find(item=>item.id===active.id);if(task&&task.column!==destination){moveToColumn(String(active.id),destination);setAnnouncement(`${task.title} movida a ${columns.find(column=>column.id===destination)?.label}`)}};
@@ -130,9 +178,9 @@ export function ProjectActivityPage(){
     <header className="project-activity__header"><div><p className="admin-kicker">// OPERACIONES</p><h2>Actividad del proyecto</h2><p>Una vista simple del ritmo del sitio y las tareas del equipo.</p></div><button type="button" className="admin-button admin-button--primary" onClick={openNewTask}>Agregar tarea</button></header>
     {analyticsError&&<aside className="project-sample-note">{analyticsError}</aside>}
     <section className="project-metrics" aria-label="Métricas reales">
-      <article><div><p>Visitas al sitio <span>(7 días)</span></p><strong>{analytics?.total_visits.toLocaleString("es")??"—"}</strong><small>{analytics ? `${analytics.visit_change_percent>=0?"+" : ""}${analytics.visit_change_percent}% vs. semana anterior` : "Cargando estadísticas…"}</small></div><TrendChart id="visits" line="M4 62 C14 55 22 45 33 48 S48 67 60 57 S74 35 86 39 S100 48 111 30 S129 19 140 24 S151 17 156 12" area="M4 62 C14 55 22 45 33 48 S48 67 60 57 S74 35 86 39 S100 48 111 30 S129 19 140 24 S151 17 156 12 L156 72 L4 72 Z" label="Visitas registradas durante los últimos siete días" formatValue={ratio=>String(Math.round(ratio*(analytics?.total_visits??0)))} ticks={["Lun","Mié","Vie","Dom"]}/></article>
-      <article><div><p>Cambios publicados <span>este mes</span></p><strong>{analytics?.published_changes_month??"—"}</strong><small>{analytics?.published_changes_week??0} durante esta semana · {analytics?.open_tasks??0} tareas abiertas</small></div><TrendChart id="changes" line="M4 64 C16 64 22 59 32 59 S48 51 58 53 S72 42 82 43 S96 31 106 33 S121 25 131 26 S145 16 156 17" area="M4 64 C16 64 22 59 32 59 S48 51 58 53 S72 42 82 43 S96 31 106 33 S121 25 131 26 S145 16 156 17 L156 72 L4 72 Z" label="Cambios publicados durante el mes" formatValue={ratio=>String(Math.round(ratio*(analytics?.published_changes_month??0)))} ticks={["1","10","20","30"]}/></article>
-      <article><div><p>Tiempo desde la última publicación</p><strong>{analytics?.last_published_at ? `${Math.max(0,Math.floor((Date.now()-new Date(analytics.last_published_at).getTime())/3600000))} h` : "Sin publicaciones"}</strong><small>{analytics?.last_published_at ? new Date(analytics.last_published_at).toLocaleString("es") : "Todavía no hay cambios registrados"}</small></div><TrendChart id="publish-time" line="M4 25 C14 25 21 31 31 29 S47 20 58 31 S73 48 84 43 S99 34 109 44 S124 59 135 53 S149 43 156 49" area="M4 25 C14 25 21 31 31 29 S47 20 58 31 S73 48 84 43 S99 34 109 44 S124 59 135 53 S149 43 156 49 L156 72 L4 72 Z" label="Tiempo desde la última publicación" formatValue={ratio=>`${(ratio*24).toFixed(1)}h`} ticks={["09h","12h","15h","Ahora"]}/></article>
+      <article><div><p>Visitas al sitio <span>(7 días)</span></p><strong>{analytics?.total_visits.toLocaleString("es")??"—"}</strong><small>{analytics ? `${analytics.visit_change_percent>=0?"+" : ""}${analytics.visit_change_percent}% vs. semana anterior` : "Cargando estadísticas…"}</small></div><TrendChart id="visits" points={visitPoints} label="Visitas registradas durante los últimos siete días" formatValue={value=>`${value.toLocaleString("es")} ${value===1?"visita":"visitas"}`}/></article>
+      <article><div><p>Cambios publicados <span>este mes</span></p><strong>{analytics?.published_changes_month??"—"}</strong><small>{analytics?.published_changes_week??0} durante esta semana · {analytics?.open_tasks??0} tareas abiertas</small></div><TrendChart id="changes" points={publishedPoints} label="Cambios publicados durante el mes" formatValue={value=>`${value} ${value===1?"cambio":"cambios"}`}/></article>
+      <article><div><p>Tiempo desde la última publicación</p><strong>{analytics?.last_published_at ? `${Math.max(0,Math.floor((Date.now()-new Date(analytics.last_published_at).getTime())/3600000))} h` : "Sin publicaciones"}</strong><small>{analytics?.last_published_at ? new Date(analytics.last_published_at).toLocaleString("es") : "Todavía no hay cambios registrados"}</small></div><TrendChart id="publish-time" points={timePoints} label="Tiempo desde la última publicación durante los últimos siete días" formatValue={value=>`${value.toFixed(1)} h`}/></article>
     </section>
     <section className="project-board" aria-labelledby="project-board-title"><div className="project-board__heading"><div><p className="admin-kicker">// FLUJO DE TRABAJO</p><h2 id="project-board-title">Tablero del proyecto</h2></div><p>Toca una tarjeta para editarla o eliminarla. También puedes arrastrarla entre columnas.</p></div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><div className="project-columns">{columns.map(column=><KanbanColumn key={column.id} column={column} tasks={tasks.filter(task=>task.column===column.id)} onMove={moveWithArrow} onEdit={openEditTask}/>)}</div></DndContext>

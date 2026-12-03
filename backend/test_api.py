@@ -282,3 +282,38 @@ def test_non_root_employee_can_create_employee_accounts():
     )
     assert second.status_code == 200, second.text
     assert second.json()["role"] == "admin"
+
+
+def test_analytics_summary_returns_real_daily_series():
+    client = build_client()
+    for _ in range(3):
+        visit = client.post(
+            "/api/analytics/visit",
+            json={"event_type": "page_view", "path": "/", "session_id": "sesion-1"},
+        )
+        assert visit.status_code == 200, visit.text
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": api.ADMIN_EMAIL, "password": api.ADMIN_PASSWORD},
+    )
+    assert login.status_code == 200, login.text
+    cookie = login.cookies.get("admin_session")
+    assert cookie
+
+    saved = client.put("/api/content/draft", json={"hero": {"title": "Hola"}}, cookies={"admin_session": cookie})
+    assert saved.status_code == 200, saved.text
+    published = client.post("/api/content/publish", cookies={"admin_session": cookie})
+    assert published.status_code == 200, published.text
+
+    summary = client.get("/api/analytics/summary?range_days=7", cookies={"admin_session": cookie})
+    assert summary.status_code == 200, summary.text
+    data = summary.json()
+
+    assert data["total_visits"] == 3
+    assert len(data["visits_series"]) == 7
+    assert data["visits_series"][-1]["total"] == 3
+    assert len(data["published_series"]) >= 1
+    assert sum(point["total"] for point in data["published_series"]) == 1
+    assert len(data["time_since_publish_series"]) == 7
+    assert data["time_since_publish_series"][-1]["hours"] is not None

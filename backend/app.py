@@ -1381,13 +1381,26 @@ def record_visit(payload: dict[str, Any], request: Request):
     return {'ok': True}
 
 
+def parse_timestamp(value: str) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
 @app.get('/api/analytics/summary')
 def analytics_summary(range_days: int = 7, session: str | None = Cookie(default=None, alias='admin_session')):
     require_session_user(session)
     days = max(1, min(int(range_days), 365))
-    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    previous_since = (datetime.now(timezone.utc) - timedelta(days=days * 2)).isoformat()
-    month_start = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    since = (now - timedelta(days=days)).isoformat()
+    previous_since = (now - timedelta(days=days * 2)).isoformat()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
+
+    def day_range(start, end):
+        return [start + timedelta(days=offset) for offset in range((end - start).days + 1)]
 
     with connection() as db:
         total_visits = db.execute('SELECT COUNT(*) AS value FROM visit_events WHERE created_at >= ?', (since,)).fetchone()['value']
@@ -1408,6 +1421,17 @@ def analytics_summary(range_days: int = 7, session: str | None = Cookie(default=
             """,
             (since,),
         ).fetchall()
+        published_by_day = db.execute(
+            """
+            SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS total
+            FROM versions
+            WHERE created_at >= ?
+            GROUP BY substr(created_at, 1, 10)
+            ORDER BY day DESC
+            """,
+            (month_start,),
+        ).fetchall()
+        version_rows = db.execute('SELECT created_at FROM versions ORDER BY created_at ASC').fetchall()
         previous_visits = db.execute(
             'SELECT COUNT(*) AS value FROM visit_events WHERE created_at >= ? AND created_at < ?',
             (previous_since, since),
@@ -1424,6 +1448,32 @@ def analytics_summary(range_days: int = 7, session: str | None = Cookie(default=
             'SELECT created_at FROM versions ORDER BY created_at DESC LIMIT 1'
         ).fetchone()
 
+    visit_counts = {row['day']: row['total'] for row in visits_by_day}
+    visits_series = [
+        {'day': day.isoformat(), 'total': visit_counts.get(day.isoformat(), 0)}
+        for day in day_range(today - timedelta(days=days - 1), today)
+    ]
+
+    published_counts = {row['day']: row['total'] for row in published_by_day}
+    published_series = [
+        {'day': day.isoformat(), 'total': published_counts.get(day.isoformat(), 0)}
+        for day in day_range(today.replace(day=1), today)
+    ]
+
+    # Para cada día, horas transcurridas desde la última publicación registrada
+    # hasta el final de ese día (o hasta ahora, si es hoy).
+    version_times = [
+        parsed
+        for row in version_rows
+        if (parsed := parse_timestamp(row['created_at'])) is not None
+    ]
+    time_since_series = []
+    for day in day_range(today - timedelta(days=days - 1), today):
+        reference = min(datetime.combine(day, datetime.max.time(), tzinfo=timezone.utc), now)
+        past = [stamp for stamp in version_times if stamp <= reference]
+        hours = round((reference - past[-1]).total_seconds() / 3600, 1) if past else None
+        time_since_series.append({'day': day.isoformat(), 'hours': hours})
+
     visit_change = 0
     if previous_visits:
         visit_change = round(((total_visits - previous_visits) / previous_visits) * 100)
@@ -1436,6 +1486,9 @@ def analytics_summary(range_days: int = 7, session: str | None = Cookie(default=
         'open_tasks': open_tasks,
         'task_status': [{'status': row['status'], 'total': row['total']} for row in task_status],
         'visits_by_day': [{'day': row['day'], 'total': row['total']} for row in visits_by_day],
+        'visits_series': visits_series,
+        'published_series': published_series,
+        'time_since_publish_series': time_since_series,
         'visit_change_percent': visit_change,
         'published_changes_month': published_changes_month,
         'published_changes_week': published_changes_week,
