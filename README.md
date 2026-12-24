@@ -1,15 +1,28 @@
 # XONETR — Web corporativa
 
-Primera fase de la web corporativa de XONETR INC, construida con Vite, React, TypeScript y Tailwind CSS.
+Web corporativa de XONETR INC y portal de empleados, construidos con Vite, React, TypeScript y Tailwind CSS. La portada usa three.js para mostrar el logo en 3D. El backend es FastAPI con SQLite.
 
 ## Ejecutar
+
+Se usa Node 24, la misma versión que la imagen de Docker.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Para habilitar el backend FastAPI, consulta `backend/README.md`.
+Así, sin más configuración, el contenido sale de `src/content.ts` y el formulario simula el envío.
+
+Para trabajar con el backend real (contenido, portal y formulario), crear los archivos de entorno y arrancar la API en otra terminal:
+
+```bash
+cp .env.example .env.local
+cp backend/.env.example backend/.env   # cambiar credenciales y secretos
+python -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
+cd backend && ../.venv/bin/python -m uvicorn app:app --env-file .env --reload --port 8000
+```
+
+Los pasos para Windows y el detalle de la API están en `backend/README.md`.
 
 Para producción con Docker y puerto 8010:
 
@@ -31,51 +44,55 @@ La API backend queda en:
 
 ## Estructura
 
-- `src/content.ts`: valores predeterminados del sitio.
+- `src/content.ts`: valores de respaldo del sitio. El contenido publicado desde el portal tiene prioridad.
 - `src/content/schema.ts`: esquema central `SiteContent`, validado con Zod.
 - `src/content/ContentProvider.tsx`: fuente de contenido para los componentes públicos.
 - `src/data`: repositorios de contenido desacoplados.
-- `src/components`: componentes reutilizables, navegación e iconos.
-- `src/components/ui`: primitivas (`Button`, `Reveal`, `SectionHeader`).
-- `src/sections`: secciones de la página.
-- `src/styles.css`: tokens, componentes visuales y responsive.
-- `public/assets`: logo, video y póster del Hero.
+- `src/sections`: secciones de la página pública.
+- `src/components`: cabecera, pie, WhatsApp, escena 3D e iconos.
+- `src/components/ui`: primitivas (`Reveal`, `SectionHeader`).
+- `src/site.css`: diseño de la web pública; sus clases llevan el prefijo `x-` para no afectar al portal.
+- `src/styles.css`: base compartida con el portal (Tailwind, variables y barras de desplazamiento).
+- `public/assets`: logo en PNG y SVG.
 
-Los textos provisionales están marcados con `TODO` en `src/content.ts`. Las futuras imágenes deben colocarse en `public/assets` y referenciarse desde ese archivo.
+## Diseño de la web pública
 
-## Alcance actual
+Estética holográfica sobre fondo oscuro. Incluye navegación responsive, portada, ¿Qué hacemos?, servicios, proceso, landings de ejemplo filtrables, precios (desactivados por defecto, se activan desde el portal), equipo, propósito, FAQ, contacto y pie.
 
-Incluye la web corporativa completa: navegación responsive, Hero, ¿Qué hacemos?, servicios, proceso, landings de ejemplo filtrables, equipo interactivo, propósito, FAQ, contacto y footer.
+### Logo 3D
+
+- `src/components/Scene3D.tsx` dibuja un lienzo fijo detrás de la portada, ¿Qué hacemos? y los servicios. Cada bloque declara su encuadre con `data-shot` (`hero`, `about`, `top`, `bottom`, `star`).
+- Las tres piezas salen de `src/components/xonetrMark.ts`, copiado de los trazos del logo SVG. Si cambia el logo, hay que actualizar ese archivo y `public/assets/xonetr-mark.svg`; el logo subido en el portal no modifica el 3D.
+- Se gira arrastrando y se desarma al mantener pulsado.
+- Con "reducir movimiento" no hay animación continua. Sin WebGL se muestra el SVG.
+- three.js se descarga en un archivo aparte para no retrasar el texto.
+
+Los campos de video e imagen de fondo de la portada siguen en el portal, pero este diseño no los usa.
 
 ## Formulario
 
-Sin configuración, el formulario simula el envío para permitir probar validación, carga y éxito. Para conectarlo a Formspree o a un backend, crear `.env.local`:
+El destino se elige así:
 
-```bash
-VITE_FORM_ENDPOINT=https://endpoint-del-formulario
-```
-
-Los datos de contacto actuales usan dominios y números deliberadamente provisionales; reemplazarlos en `src/content.ts` antes de publicar.
-
-> **Precios (reservado):** cuando se defina el modelo comercial, insertar `id="precios"` entre Landings y Equipo. La ubicación también está señalada en `src/App.tsx`.
+1. `VITE_FORM_ENDPOINT`, si está definido.
+2. `/api/forms/contact`, si `VITE_CONTENT_BACKEND=api`. Los mensajes se ven en `/portal/formularios`; no se envía ningún aviso por correo.
+3. En cualquier otro caso, el envío se simula.
 
 ## Portal de empleados
 
 El portal vive en `/portal` (los enlaces antiguos de `/admin` redirigen automáticamente) y se carga de forma diferida, separado del código de la página pública. Incluye la gestión de contenido, formularios recibidos, cuentas de empleados y autorizaciones. Para probar el acceso local:
 
-1. Copiar `.env.example` como `.env.local`.
-2. Definir valores propios para `VITE_ADMIN_EMAIL` y `VITE_ADMIN_PASSWORD`.
-3. Reiniciar `npm run dev` y abrir `/portal/login`.
+Con el backend arrancado (ver "Ejecutar"), abrir `/portal/login` y entrar con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de `backend/.env`.
 
-> **Advertencia:** `MockAuthProvider` solo simula la experiencia de autenticación en el navegador. No protege rutas, datos ni operaciones. Nunca debe utilizarse como autenticación de producción.
+> **Advertencia:** sin `VITE_ADMIN_AUTH_BACKEND=api` se usa `MockAuthProvider`, que solo simula la autenticación en el navegador. No protege rutas, datos ni operaciones y nunca debe usarse en producción.
 
 Arquitectura preparada:
 
 - `ContentProvider`: entrega a la web pública únicamente contenido publicado.
 - `ContentRepository`: contrato asíncrono para borradores, publicación, versiones e imágenes.
-- `LocalContentRepository`: implementación de demostración con `localStorage` y data URL.
+- `ApiContentRepository`: implementación contra el backend FastAPI (`VITE_CONTENT_BACKEND=api`).
+- `LocalContentRepository`: demostración con `localStorage` y data URL, usada si no se configura otra.
 - `CloudflareContentRepository`: esqueleto sin conexiones externas.
-- `AuthProvider`: contrato de autenticación; actualmente usa `MockAuthProvider`.
+- `AuthProvider`: contrato de autenticación, con `ApiAuthProvider` y `MockAuthProvider`.
 
 Los editores de `/portal/editar/:seccion` mantienen un borrador de trabajo separado del contenido guardado. La vista previa usa `/portal/preview` dentro de un `iframe`, recibe el borrador mediante `postMessage` validando el origen y renderiza los mismos componentes de la página pública. El selector de dispositivo usa anchos reales de 768 px y 390 px. La acción “Abrir vista previa completa” conserva una copia temporal del borrador en este navegador y muestra una cinta de contenido no publicado.
 
