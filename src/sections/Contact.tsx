@@ -1,6 +1,7 @@
 import {useState,type FormEvent} from "react";
 import {ArrowUpRight} from "../components/icons";
 import {useSiteContent} from "../content/ContentProvider";
+import {whatsappLink} from "../components/whatsapp";
 
 type ContactPayload={name:string;email:string;message:string;company?:string};
 
@@ -53,5 +54,35 @@ export function Contact(){
     }
   }
 
-  return <section id="contacto" className="contact" aria-labelledby="contact-title"><div className="contact__grid" aria-hidden="true"/><div className="site-container contact__layout"><header><p className="eyebrow">// {contact.eyebrow}</p><h2 id="contact-title">{contact.title}</h2><p>{contact.description}</p><div className="contact__links"><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={contact.whatsappHref} target="_blank" rel="noreferrer">{contact.whatsappLabel}</a><a className="contact__whatsapp" href={contact.whatsappHref} target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a></div></header><form noValidate onSubmit={handleSubmit} aria-label="Formulario de contacto"><div className="honeypot" aria-hidden="true"><label htmlFor="company">Empresa</label><input id="company" name="company" tabIndex={-1} autoComplete="off"/></div><div className="form-field"><label htmlFor="name">Nombre</label><input id="name" name="name" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name?"name-error":undefined}/>{errors.name&&<span id="name-error" aria-live="polite">{errors.name}</span>}</div><div className="form-field"><label htmlFor="email">Correo</label><input id="email" name="email" type="email" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email?"email-error":undefined}/>{errors.email&&<span id="email-error" aria-live="polite">{errors.email}</span>}</div><div className="form-field"><label htmlFor="message">Mensaje</label><textarea id="message" name="message" rows={5} aria-invalid={!!errors.message} aria-describedby={errors.message?"message-error":undefined}/>{errors.message&&<span id="message-error" aria-live="polite">{errors.message}</span>}</div><button className="submit-button" type="submit" disabled={status==="loading"}>{status==="loading"?<><span>Enviando…</span><i className="submit-button__spinner" aria-hidden="true"/></>:<>{contact.submitLabel??"ENVIAR"}<ArrowUpRight/></>}</button><p className="form-privacy">Al enviar aceptas nuestra <a href="/privacidad">política de privacidad</a>.</p><div className={`form-status form-status--${status}`} aria-live="polite">{status==="success"&&(contact.successMessage??"Gracias. Recibimos tu mensaje.")}{status==="error"&&"No pudimos enviarlo. Revisa los datos e intenta nuevamente."}</div></form></div></section>;
+  const field=(name:"name"|"email"|"message",label:string)=>{
+    const attributes={id:name,name,"aria-invalid":!!errors[name],"aria-describedby":errors[name]?`${name}-error`:undefined};
+    return <div className="x-field"><label htmlFor={name}>{label}</label>{name==="message"?<textarea rows={4} {...attributes}/>:<input type={name==="email"?"email":"text"} autoComplete={name} {...attributes}/>}{errors[name]&&<span id={`${name}-error`} aria-live="polite">{errors[name]}</span>}</div>;
+  };
+
+  return <section id="contacto" className="x-block x-contact" aria-labelledby="contact-title">
+    <div className="x-wrap">
+      <img className="x-contact__mark" src="/assets/xonetr-mark.svg" alt="" width="196" height="156" loading="lazy"/>
+      <header>
+        <p className="x-kicker">{contact.eyebrow}</p>
+        <h2 id="contact-title">{contact.title}</h2>
+        <p className="x-lead">{contact.description}</p>
+      </header>
+      <div className="x-contact__card">
+        <form noValidate onSubmit={handleSubmit} aria-label="Formulario de contacto">
+          <div className="x-honeypot" aria-hidden="true"><label htmlFor="company">Empresa</label><input id="company" name="company" tabIndex={-1} autoComplete="off"/></div>
+          {field("name","Nombre")}
+          {field("email","Correo")}
+          {field("message","Mensaje")}
+          <button className="x-btn x-btn--solid" type="submit" disabled={status==="loading"}>{status==="loading"?"Enviando…":<>{contact.submitLabel??"Enviar"}<ArrowUpRight/></>}</button>
+          <p className="x-contact__privacy">Al enviar aceptas nuestra <a href="/privacidad">política de privacidad</a>.</p>
+          <p className="x-contact__status" aria-live="polite">{status==="success"&&(contact.successMessage??"Gracias. Recibimos tu mensaje.")}{status==="error"&&"No pudimos enviarlo. Revisa los datos e intenta nuevamente."}</p>
+        </form>
+        <div className="x-contact__direct">
+          <a className="x-btn x-btn--whatsapp" href={whatsappLink(contact.whatsappHref,"Hola XONETR, vi su web y quiero consultar por un proyecto.")} target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a>
+          <a href={contact.whatsappHref} target="_blank" rel="noreferrer">{contact.whatsappLabel}</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </div>
+      </div>
+    </div>
+  </section>;
 }

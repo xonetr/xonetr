@@ -6,5 +6,17 @@ import {useSiteContent} from "../content/ContentProvider";
 export function Pricing(){
   const {pricing}=useSiteContent();
   if(!pricing?.enabled)return null;
-  return <section id="precios" className="content-section pricing" aria-labelledby="pricing-title"><div className="site-container"><Reveal><SectionHeader id="pricing-title" eyebrow={pricing.eyebrow} title={pricing.title} description={pricing.intro}/></Reveal><div className="pricing__grid">{pricing.plans.map((plan,index)=><Reveal key={`${plan.name}-${index}`} delay={index*70}><article className={`pricing-card card-shell ${plan.featured?"is-featured":""}`}><p className="pricing-card__number">{String(index+1).padStart(2,"0")}</p><h3>{plan.name}</h3><p className="pricing-card__price">{plan.priceFrom}</p><ul>{plan.features.map(feature=><li key={feature}>{feature}</li>)}</ul><a href={plan.buttonHref}>{plan.buttonLabel}<ArrowUpRight/></a></article></Reveal>)}</div></div></section>;
+  return <section id="precios" className="x-block x-pricing" aria-labelledby="pricing-title">
+    <div className="x-wrap">
+      <Reveal><SectionHeader id="pricing-title" eyebrow={pricing.eyebrow} title={pricing.title} description={pricing.intro}/></Reveal>
+      <div className="x-plans">
+        {pricing.plans.map((plan,index)=><article key={`${plan.name}-${index}`} className={`x-plan ${plan.featured?"is-featured":""}`}>
+          <h3>{plan.name}</h3>
+          <p className="x-plan__price">{plan.priceFrom}</p>
+          <ul>{plan.features.map(feature=><li key={feature}>{feature}</li>)}</ul>
+          <a className="x-btn x-btn--solid" href={plan.buttonHref}>{plan.buttonLabel}<ArrowUpRight/></a>
+        </article>)}
+      </div>
+    </div>
+  </section>;
 }

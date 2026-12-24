@@ -45,20 +45,27 @@ export const siteContent:SiteContent = {
     {question:"¿Qué tecnologías utilizan?",answer:"Elegimos tecnologías modernas y mantenibles según cada problema; no forzamos una herramienta cuando no es la adecuada."},
     {question:"¿Cómo empezamos?",answer:"Cuéntanos brevemente qué quieres resolver. Coordinaremos una conversación para entender el contexto y recomendar el siguiente paso."}
   ]},
-  // TODO: Reemplazar correo y WhatsApp por los canales oficiales.
-  contact:{eyebrow:"CONTACTO",title:"Hagamos algo que funcione.",description:"Cuéntanos sobre tu idea, proceso o desafío. Te responderemos con claridad y sin vueltas.",email:"contacto@xonetr.example",whatsappLabel:"+595 000 000 000",whatsappHref:"https://wa.me/595000000000"},
+  contact:{eyebrow:"CONTACTO",title:"Hagamos algo que funcione.",description:"Cuéntanos sobre tu idea, proceso o desafío. Te responderemos con claridad y sin vueltas.",email:"xonetrinc@gmail.com",whatsappLabel:"+595 984 112167",whatsappHref:"https://wa.me/595984112167"},
   // TODO: Confirmar enlaces sociales y páginas legales antes del lanzamiento.
   footer:{description:"Software bien pensado para negocios que quieren avanzar con claridad.",columns:[
     {title:"Navegación",links:[{label:"Sobre nosotros",href:"#nosotros"},{label:"Servicios",href:"#servicios"},{label:"Landings",href:"#landings"},{label:"Equipo",href:"#equipo"},{label:"FAQ",href:"#faq"}]},
-    {title:"Contacto",links:[{label:"contacto@xonetr.example",href:"mailto:contacto@xonetr.example"},{label:"+595 000 000 000",href:"https://wa.me/595000000000"}]}
+    {title:"Contacto",links:[{label:"xonetrinc@gmail.com",href:"mailto:xonetrinc@gmail.com"},{label:"+595 984 112167",href:"https://wa.me/595984112167"},{label:"+595 991 422793",href:"https://wa.me/595991422793"}]}
   ],socials:[
     {label:"LinkedIn",href:""},
-    {label:"Instagram",href:""},
+    {label:"Instagram",href:"https://www.instagram.com/xonetrinc/"},
     {label:"GitHub",href:""}
   ]},
-  // TODO: Sustituir estos textos por las versiones legales revisadas y aprobadas.
+  // TODO: Borrador; el equipo debe revisarlo antes de publicar.
   legal:{
-    privacy:{title:"Política de privacidad",date:"Última actualización: pendiente",paragraphs:["Este contenido es provisional y deberá describir qué datos se recopilan, con qué finalidad y durante cuánto tiempo se conservan.","También deberá explicar los derechos de las personas usuarias y los canales disponibles para ejercerlos."]},
-    terms:{title:"Términos y condiciones",date:"Última actualización: pendiente",paragraphs:["Este contenido es provisional y deberá definir las condiciones de uso del sitio y el alcance de la información publicada.","La versión definitiva deberá ser revisada antes del lanzamiento público."]}
+    privacy:{title:"Política de privacidad",date:"Última actualización: diciembre de 2026",paragraphs:[
+      "Si nos escribes desde el formulario, guardamos tu nombre, tu correo y tu mensaje, y los usamos solo para responderte y preparar una propuesta.",
+      "Para saber cuánto se visita el sitio registramos la página vista, la página de procedencia, la dirección IP y un identificador temporal de sesión.",
+      "No vendemos tus datos ni los usamos para publicidad. Puedes pedirnos que te mostremos, corrijamos o borremos tus datos escribiendo a xonetrinc@gmail.com."
+    ]},
+    terms:{title:"Términos y condiciones",date:"Última actualización: diciembre de 2026",paragraphs:[
+      "Este sitio presenta los servicios de XONETR INC. Las landings publicadas son ejemplos y no corresponden a clientes reales.",
+      "La información del sitio no es una oferta cerrada: el alcance, el precio, los plazos y el soporte de cada proyecto se acuerdan por escrito en una propuesta.",
+      "Para consultas sobre estos términos, escríbenos a xonetrinc@gmail.com."
+    ]}
   }
 };
