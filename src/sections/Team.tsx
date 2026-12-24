@@ -14,14 +14,25 @@ function SocialIcon({label}:{label:string}){
   return <ArrowUpRight/>;
 }
 
-function MemberDetail({member,interactive=true}:{member:Member;interactive?:boolean}){
-  const links=["LinkedIn","GitHub"].map(label=>member.links?.find(link=>link.label.toLowerCase()===label.toLowerCase())??{label,href:""});
-  return <div className="member-detail"><div className="member-detail__portrait" role="img" aria-label={member.photo?member.photoAlt||`Foto de ${member.name}`:`Foto provisional de ${member.name}`}>{member.photo?<img src={member.photo} alt="" width="520" height="520" loading="lazy"/>:<span>{member.initials}</span>}</div><div><p>{member.role}</p><h3>{member.name}</h3><blockquote>“{member.bio}”</blockquote><div className="member-detail__socials" aria-label={`Perfiles de ${member.name}`}>{links.map(link=>link.href.trim()?<a href={link.href} key={link.label} target="_blank" rel="noreferrer" tabIndex={interactive?undefined:-1} aria-label={`${link.label} de ${member.name}`} title={link.label}><SocialIcon label={link.label}/></a>:<span className="member-detail__social-placeholder" key={link.label} role="img" aria-label={`${link.label} todavía no configurado`} title={`${link.label} todavía no configurado`}><SocialIcon label={link.label}/></span>)}</div></div></div>;
+function MemberCard({member}:{member:Member}){
+  const links=(member.links??[]).filter(link=>link.href.trim());
+  const [brokenPhoto,setBrokenPhoto]=useState<string>();
+  const photo=member.photo!==brokenPhoto?member.photo:undefined;
+  return <article className="x-member">
+    <div className="x-member__photo">{photo?<img src={photo} alt={member.photoAlt||`Foto de ${member.name}`} width="520" height="520" loading="lazy" onError={()=>setBrokenPhoto(photo)}/>:<span aria-hidden="true">{member.initials}</span>}</div>
+    <h3>{member.name}</h3>
+    <p className="x-member__role">{member.role}</p>
+    <p className="x-member__bio">{member.bio}</p>
+    {links.length>0&&<div className="x-member__links">{links.map(link=><a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={`${link.label} de ${member.name}`}><SocialIcon label={link.label}/></a>)}</div>}
+  </article>;
 }
 
 export function Team(){
   const {team}=useSiteContent();
-  const [selected,setSelected]=useState(0);
-  const selectedMember=team.members[selected]??team.members[0];
-  return <section id="equipo" className="content-section team" aria-labelledby="team-title"><div className="site-container"><Reveal><SectionHeader id="team-title" eyebrow={team.eyebrow} title={team.title}/></Reveal><div className="team__layout"><div className="team__list" role="list" aria-label="Integrantes del equipo">{team.members.map((member,index)=>{const expanded=selected===index;return <div role="listitem" key={member.name} className={`team-member team-member--${index+1}`}><button type="button" className={expanded?"is-selected":""} aria-expanded={expanded} aria-controls={`team-member-detail-${index}`} onClick={()=>setSelected(index)} onMouseEnter={()=>setSelected(index)} onFocus={()=>setSelected(index)}><span>0{index+1}</span>{member.name}</button><div id={`team-member-detail-${index}`} className={`member-mobile ${expanded?"is-open":""}`} aria-hidden={!expanded}><div><MemberDetail member={member} interactive={expanded}/></div></div></div>})}</div>{selectedMember&&<Reveal className="member-desktop"><MemberDetail member={selectedMember}/></Reveal>}</div></div></section>;
+  return <section id="equipo" className="x-block x-team" aria-labelledby="team-title">
+    <div className="x-wrap">
+      <Reveal><SectionHeader id="team-title" eyebrow={team.eyebrow} title={team.title}/></Reveal>
+      <div className="x-members">{team.members.map((member,index)=><Reveal key={member.name} delay={index*80}><MemberCard member={member}/></Reveal>)}</div>
+    </div>
+  </section>;
 }
